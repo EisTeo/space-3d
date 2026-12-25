@@ -6,6 +6,7 @@
 
 - [별자리](https://eisteo.github.io/space-3d/stars.html)
 - [구상 성단](https://eisteo.github.io/space-3d/clusters.html)
+- [은하의 회전](https://eisteo.github.io/space-3d/galaxy.html)
 - [식현상](https://eisteo.github.io/space-3d/eclipse.html)
 - [케플러 법칙](https://eisteo.github.io/space-3d/kepler.html)
 

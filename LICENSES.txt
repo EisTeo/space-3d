@@ -6,6 +6,8 @@
   이 자료를 쓰는 구상 성단 입체관은 무료로만 나눌 수 있습니다.
 - 별의 위치, 거리, 고유 운동: 히파르코스 위성 관측값 (van Leeuwen 2007, ESA 1997), VizieR(CDS)
 - 시선 속도: Gontcharov 2006 / 밝은 별 목록 BSC5
+- 은하의 회전 속도와 암흑 물질: Eilers et al. 2019 / 별의 질량 모형: Pouliasis et al. 2017
+- 나선팔의 자리: Reid et al. 2019 / 은하 중심까지의 거리: GRAVITY Collaboration 2019 / 팔 무늬의 회전: Dias et al. 2019
 - 알골: Baron et al. 2012, Zavala et al. 2010
 - 외계 행성 HD 209458 b: NASA Exoplanet Archive
 - 행성, 소행성, 혜성의 궤도: NASA/JPL Solar System Dynamics
