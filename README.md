@@ -1,0 +1,12 @@
+# 우주 입체관
+
+우주를 직접 돌리고, 끌고, 바꿔 보는 3차원 자료입니다. 설치와 로그인 없이 브라우저에서 바로 열립니다.
+
+**시작하기: https://eisteo.github.io/space-3d/**
+
+- [별자리](https://eisteo.github.io/space-3d/stars.html)
+- [구상 성단](https://eisteo.github.io/space-3d/clusters.html)
+- [식현상](https://eisteo.github.io/space-3d/eclipse.html)
+- [케플러 법칙](https://eisteo.github.io/space-3d/kepler.html)
+
+자료 출처와 라이선스는 [LICENSES.txt](LICENSES.txt)에 있습니다. 구상 성단 자료(Harris 2010)는 무료로만 나눌 수 있습니다.
