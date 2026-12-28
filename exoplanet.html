@@ -47,15 +47,35 @@ dialog{margin:auto;max-width:640px;width:calc(100% - 32px);max-height:calc(100% 
 @media(max-width:920px) and (orientation:portrait){:root{--ph:412px;--hole:160px;--dock:206px}aside{top:auto;left:var(--gap);right:var(--gap);width:auto;height:var(--ph);display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-content:start}.a2{margin:0}.a2 dl{border-top:0;padding-top:0}#dock{right:var(--gap);bottom:calc(var(--ph) + 2*var(--gap))}#play{right:16px;bottom:calc(var(--ph) + var(--dock) + 2*var(--gap) + 10px)}#lead{max-width:calc(100vw - 40px)}.scope #lead{max-width:calc(100vw - var(--hole) - 60px)}}
 @media(max-width:760px){nav button{padding:0 6px;font-size:14.5px}nav button[aria-selected=true]::after{left:6px;right:6px}header{gap:4px;padding-left:4px}.tools{gap:5px}.tools .btn{padding:6px 9px}}
 @media(max-width:640px){header{overflow-x:auto}:root{--ph:44%;--dock:150px;--hole:104px}aside{display:block}#side{display:none!important}#scope p,[data-sp]{display:none}#lead{font-size:14px}#dock{bottom:calc(44% + 24px)}#play{bottom:calc(44% + 184px)}}
+/* ---------- 가로 전용: 그래프와 값은 오른쪽, 막대는 아래 한 줄 ---------- */
+:root{--side:clamp(320px,33vw,430px);--barh:78px;--hole:170px;--head:54px;--B:max(10px,env(safe-area-inset-bottom));--L:max(12px,env(safe-area-inset-left));--R:max(12px,env(safe-area-inset-right));--amber:#ffb57d}
+#dock{left:auto;right:var(--R);top:calc(var(--head) + 2px);bottom:calc(var(--B) + var(--barh) + 10px);width:var(--side);height:auto;flex-direction:column;padding:10px 14px;gap:8px;overflow-y:auto;scrollbar-width:none}#dock::-webkit-scrollbar{display:none}
+#dock section{flex:1 1 0;min-height:104px;max-height:320px;padding:0}#dock section+section{border-left:0}#side{flex:1 1 0!important}
+#panel{flex:none;display:flex;flex-direction:column;gap:6px}#panel .row{margin:0;gap:6px}#panel .a1:empty{display:none}#panel .a1 .btn{padding:4px 8px;font-size:14.5px}
+.seg{display:flex;background:rgba(4,6,12,.55);border-radius:11px;padding:3px}.seg button{flex:1;min-height:40px;border-radius:9px;color:var(--sub)}.seg button[aria-pressed=true]{background:rgba(190,210,255,.17);color:var(--tx);font-weight:600}.seg b{color:var(--sun)}
+.a2{margin:0;min-height:148px}dl{border:0;padding:4px 0;gap:2px 12px;font-size:14px}#mis{border:0;padding:0}.mh h2{display:none}.mh{justify-content:center;margin:-4px 0}#panel.m #read{display:none}#panel:not(.m) #mis{display:none}.mission p{font-size:15px;line-height:1.45}.mission .row{margin:6px 0 0}.mission .btn{min-height:40px;padding:3px 10px}
+#bar{position:fixed;left:var(--L);right:var(--R);bottom:var(--B);z-index:4;display:flex;align-items:center;gap:10px;padding:8px 14px 6px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+#pars{display:flex;gap:2px;flex:none;background:rgba(4,6,12,.55);border-radius:12px;padding:3px}#pars button{min-height:50px;padding:0 11px;border-radius:9px;text-align:left;line-height:1.3;color:var(--sub);white-space:nowrap}#pars small{display:block;font-size:13px}#pars output{font-size:14.5px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}#pars button[aria-pressed=true]{background:rgba(255,181,125,.2);color:var(--amber)}#pars button[aria-pressed=true] output{color:var(--amber)}
+#ctls{flex:1;min-width:0}.ctl{display:none;margin:0}.ctl.on{display:block}.ctl small{margin-top:-3px;text-align:center;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ctl small:empty{display:block}#ctls input{height:42px;touch-action:none}
+.nud{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(190,210,255,.08);font-size:25px;line-height:1;touch-action:none}.nud:active{background:var(--amber);color:#1b1410}
+#pp{flex:none;min-height:48px;padding:0 16px;border-radius:24px;background:var(--amber);color:#1b1410;font-weight:700;white-space:nowrap}
+#play{left:var(--L);right:calc(var(--side) + var(--R) + 12px);bottom:calc(var(--B) + var(--barh) + 12px)}
+#lead{max-width:min(calc(100vw - var(--side) - 60px),600px)}.scope #lead{max-width:calc(100vw - var(--side) - var(--hole) - 80px)}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:#04060c;place-content:center;justify-items:center;text-align:center;padding:30px}#rotate svg{width:104px;height:104px;fill:none;stroke:var(--amber);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#rotate b{font-size:27px;margin-top:20px}#rotate p{color:#c9cedb;margin-top:8px;font-size:17px}
+@media(max-aspect-ratio:1/1){#rotate{display:grid}}
+@media(max-width:1120px){nav button{padding:0 9px;font-size:15px}nav button[aria-selected=true]::after{left:9px;right:9px}#bar{gap:7px;padding-inline:10px}#pars button{padding:0 7px}#pars small{font-size:12.5px}#pars output{font-size:13.5px}#pp{padding:0 12px}#lead{font-size:15px}#panel .a1 .btn{padding:4px 5px;font-size:13.5px}#panel .a1 .row{gap:5px}}
+@media(max-height:720px){:root{--hole:150px}#dock{gap:5px;padding:8px 12px}dl{font-size:13.5px;gap:0 10px}#panel .a1 .btn{min-height:38px}.seg button{min-height:36px}.a2{min-height:136px}}
 </style></head><body>
 <canvas id="gl" aria-label="3D 화면. 빈 곳을 끌면 시점이 돌고, 행성과 손잡이를 끌면 움직입니다"></canvas>
 <header><nav role="tablist" id="tabs"></nav>
 <div class="tools"><button class="btn" id="real">실제 행성</button><button class="btn" id="help">도움말</button></div></header><p id="lead"></p>
 <div id="scope"><div id="hole"></div><p id="scopeText"></p></div>
 <div id="steps"><button class="btn" data-sub="dop">① 파장의 변화</button><button class="btn" data-sub="line">② 별의 흡수선</button></div>
-<div id="play"><button class="btn" id="pp">일시정지</button><button class="btn" data-sp="0.4">느리게</button><button class="btn" data-sp="1">보통</button><button class="btn" data-sp="2.5">빠르게</button><button class="btn" id="view">지구에서 보기</button></div>
-<div id="dock"><section id="main"><h3 id="mt"></h3><canvas id="c1"></canvas></section><section id="side"><h3 id="st"></h3><canvas id="c2"></canvas></section></div>
-<aside id="panel"></aside><div id="labels"></div>
+<div id="play"><button class="btn" data-sp="0.4">느리게</button><button class="btn" data-sp="1">보통</button><button class="btn" data-sp="2.5">빠르게</button><button class="btn" id="view">지구에서 보기</button></div>
+<div id="dock"><section id="main"><h3 id="mt"></h3><canvas id="c1"></canvas></section><section id="side"><h3 id="st"></h3><canvas id="c2"></canvas></section><div id="panel"></div></div>
+<div id="bar"><div id="pars" role="group" aria-label="막대로 바꿀 값"></div><button class="nud" data-d="-1" aria-label="조금 줄이기">−</button><div id="ctls"></div><button class="nud" data-d="1" aria-label="조금 늘리기">+</button><button id="pp">일시정지</button></div>
+<div id="labels"></div>
+<div id="rotate" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="22" height="32" rx="4" opacity=".45"/><rect x="16" y="34" width="34" height="23" rx="4"/><path d="M8 32a20 20 0 0 1 9-16M17 23v-7h-7"/></svg><b>화면을 가로로 돌려 주세요</b><p>하던 내용은 그대로 이어집니다.<br>화면을 나눠 쓰고 있다면 이 창을 더 넓혀 주세요.</p></div>
 <div id="fail"><p>3D 화면을 켤 수 없습니다.<br>크롬이나 엣지 최신 버전에서 열거나, 브라우저 설정의 '하드웨어 가속'을 켜 주세요.</p></div>
 <dialog id="dlg"><h2>도움말</h2>
 <p>빈 곳을 끌면 시점이 돌고, 두 손가락을 벌리거나 휠을 굴리면 확대됩니다. 행성과 노란 손잡이는 직접 끌 수 있고, 그래프를 좌우로 끌면 시간이 움직입니다.</p>
@@ -417,7 +437,7 @@ const SETS = { cm: ['ratio', 'sep'], dop: ['beta'], line: ['vel', 'ang'], rv: ['
 const LEAD = {
   dop: '고리는 광원이 일정한 간격으로 내보낸 빛의 마루이고, 고리 사이의 간격이 파장입니다. 광원을 끌어 움직이며 앞쪽과 뒤쪽의 간격을 비교해 보세요.',
   line: '노란 손잡이를 끌어 별의 속도와 방향을 바꿔 보세요. 다가올 때, 멀어질 때, 옆으로 갈 때 흡수선은 어떻게 달라지나요?',
-  cm: '별과 행성은 질량 중심(흰 십자)을 함께 돕니다. 아래 그림의 흰 삼각형을 끌며 별이 그리는 노란 원을 살펴보세요.',
+  cm: '별과 행성은 질량 중심(흰 십자)을 함께 돕니다. 오른쪽 그림의 흰 삼각형을 끌며 별이 그리는 노란 원을 살펴보세요.',
   rv: '행성이 돌면 별도 조금 흔들립니다. 행성을 끌어 돌리며 별빛의 흡수선이 언제 어느 쪽으로 움직이는지 살펴보세요.',
   transit: '행성이 별 앞을 지나면 별빛이 조금 줄어듭니다. 노란 손잡이를 끌어 궤도면을 기울여 보세요.',
   lens: '별 B의 중력이 먼 별 A의 빛을 휘게 해 A가 더 밝게 보입니다. 행성을 끌어 빛이 지나는 길에 놓아 보세요.',
@@ -447,19 +467,25 @@ const MIS = {
     { id: 'h3', t: "위의 '실제 행성'에서 '케플러-452b'를 불러와 생명체가 있을 만한지 판단해 보세요.", ok: () => S.preset === 'k452', a: '띠의 안쪽 가장자리에 있습니다. 별도 태양과 비슷하지만, 대기와 물이 있는지는 아직 모릅니다.' }]
 };
 const esc = x => typeof x === 'function' ? x() : x;
+const KEYOF = () => typeof KEY === 'function' ? KEY() : S.tab, PAR = {}; // 화면마다 막대로 바꾸는 값
+function showPar(k) { PAR[KEYOF()] = k; document.querySelectorAll('[data-par]').forEach(b => b.setAttribute('aria-pressed', b.dataset.par === k)); document.querySelectorAll('.ctl').forEach(e => e.classList.toggle('on', e.dataset.k === k)); }
+function showSeg(m) { $('#panel').classList.toggle('m', m); document.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.seg === 'm') === m)); }
 function buildPanel() {
   const t = S.tab, p = $('#panel'); let h = '<div class="a1">';
-  for (const k of SETS[t]) h += `<div class="ctl"><div><label for="s_${k}">${k === 'T' && t === 'lens' ? '별 B의 표면 온도' : CTL[k].l}</label><output id="o_${k}"></output></div><input type="range" id="s_${k}" min="0" max="1000" step="1" style="${CTL[k].trk ? '--trk:' + CTL[k].trk : ''}"><small id="b_${k}"></small></div>`;
+  const SHORT = { T: t === 'lens' ? '별 B 온도' : '별의 온도', rp: '행성 반지름', mp: '행성 질량', a: '행성까지 거리', tilt: '궤도면 기울기', ratio: '질량비', sep: '둘 사이 거리', beta: '광원의 속도', vel: '별의 속도', ang: '움직이는 방향', u0: '스치는 간격' }; // 아래 줄에 쓰는 짧은 이름
+  $('#pars').innerHTML = SETS[t].map(k => `<button data-par="${k}"><small>${SHORT[k] || CTL[k].l}</small><output id="o_${k}"></output></button>`).join('');
+  $('#ctls').innerHTML = SETS[t].map(k => `<div class="ctl" data-k="${k}"><input type="range" id="s_${k}" aria-label="${k === 'T' && t === 'lens' ? '별 B의 표면 온도' : CTL[k].l}" min="0" max="1000" step="1" style="${CTL[k].trk ? '--trk:' + CTL[k].trk : ''}"><small id="b_${k}"></small></div>`).join(''); showPar(PAR[t] || SETS[t][0]);
   if (t === 'transit') h += `<div class="row"><button class="btn" data-sc="0">지상 망원경</button><button class="btn" data-sc="1">우주 망원경</button></div>`;
   if (t === 'lens') h += `<div class="row"><button class="btn" id="tp"></button><button class="btn" id="path">행성을 빛의 길목에 놓기</button></div>`;
   if (t === 'cm') h += '<div class="row"><button class="btn" data-ratio="1">질량이 같을 때</button><button class="btn" data-ratio="4">4배일 때</button><button class="btn" data-ratio="1047">태양과 목성</button></div>';
   if (t === 'dop') h += '<div class="row"><button class="btn" data-mode="0">멈추기</button><button class="btn" data-mode="line">다가오게</button><button class="btn" data-mode="back">멀어지게</button><button class="btn" data-mode="circle">원을 그리며 돌기</button></div>';
   if (t === 'line') h += `<div class="row">${Object.entries(MOVERS).map(([k, v]) => `<button class="btn" data-mv="${k}">${v.name}</button>`).join('')}</div>`;
-  h += '</div><div class="a2"><dl id="read"></dl><div id="mis"></div></div>';
-  p.innerHTML = h; p.scrollTop = 0; $('#lead').textContent = LEAD[t]; buildMissions(); refresh();
+  h += '</div><div class="seg"><button data-seg="v">관측 값</button><button data-seg="m">탐사 임무 <b id="mc"></b></button></div><div class="a2"><dl id="read"></dl><div id="mis"></div></div>';
+  p.innerHTML = h; $('#dock').scrollTop = 0; showSeg(false); $('#lead').textContent = LEAD[t]; buildMissions(); refresh();
 }
 const MI = {}; // 화면마다 지금 보고 있는 임무
 function buildMissions() {
+  { const M = MIS[KEYOF()]; $('#mc').textContent = `${M.filter(q => S.done[q.id]).length}/${M.length}`; }
   const M = MIS[S.tab], cur = MI[S.tab] || 0;
   $('#mis').innerHTML = `<div class="mh"><h2>탐사 임무</h2><div><button data-mi="-1" aria-label="이전 임무">‹</button>${M.map((m, n) => `<i class="${S.done[m.id] ? 'done' : ''}${n === cur ? ' on' : ''}"></i>`).join('')}<button data-mi="1" aria-label="다음 임무">›</button></div></div>` + MIS[S.tab].map((m, n) => { const d = S.done[m.id]; let x = `<div class="mission${d ? ' done' : ''}${n === cur ? ' cur' : ''}"><p>${m.t}</p>`;
     if (m.q) x += `<div class="row">${m.q.map((q, i) => `<button class="btn" data-q="${m.id}" data-i="${i}" aria-pressed="${S.ans[m.id] === i}">${q}</button>`).join('')}</div>`;
@@ -467,7 +493,7 @@ function buildMissions() {
     const wrong = m.q && S.ans[m.id] != null && S.ans[m.id] !== m.c && !d;
     if (d) x += `<em>${esc(d)}</em>`; else if (wrong) x += '<em>다시 생각해 보세요. 화면에서 직접 확인할 수 있습니다.</em>'; return x + '</div>'; }).join('');
 }
-function complete(m) { if (S.done[m.id]) return; S.done[m.id] = esc(m.a); const M = MIS[S.tab], c = M[MI[S.tab] || 0], z = c.quiz && S.quiz[c.quiz]; if (M.includes(m) && !(z && !z.won)) MI[S.tab] = M.indexOf(m); buildMissions(); }
+function complete(m) { if (S.done[m.id]) return; S.done[m.id] = esc(m.a); const M = MIS[S.tab], c = M[MI[S.tab] || 0], z = c.quiz && S.quiz[c.quiz]; if (M.includes(m) && !(z && !z.won)) MI[S.tab] = M.indexOf(m); buildMissions(); showSeg(true); }
 function checkMissions() {
   if (S.tab === 'transit' && D.t.hits) S.sawT = true;
   for (const m of MIS[S.tab]) { if (m.ok && !S.done[m.id] && m.ok()) complete(m); const z = m.quiz && S.quiz[m.quiz]; if (z && z.touched && !z.won && Math.abs(Math.log((m.quiz === 'rv' ? S.mp : S.rp) / z.v)) < .06) { z.won = true; S.done[m.id] = null; complete(m); } }
@@ -500,8 +526,13 @@ function startQuiz(k) {
   S.mine = false; S.quiz[k] = z; z.a = S.a; z.tilt = S.tilt; z.T = S.T; S.done[MIS[k].find(m => m.quiz).id] = null; buildMissions(); refresh(); fit();
 }
 const quizValid = k => { const z = S.quiz[k]; if (z && (z.a !== S.a || z.tilt !== S.tilt || z.T !== S.T || S.custom)) { S.quiz[k] = null; buildMissions(); } };
-$('#panel').addEventListener('input', e => { const k = e.target.id.slice(2); if (!CTL[k]) return; const v = CTL[k].from(e.target.value / 1000); if (k === 'ratio' || k === 'sep') { S[k] = v; S.sunJup = false; touch(); fit(); return; } if (k === 'vel' || k === 'ang') { S[k] = v; S.mover = null; touch(); return; } if (k === 'beta') { S.beta = v; S.mode = 'line'; dopSeed(true); touch(); return; } if (k === 'T') S.custom = null; S[k] = v; S.preset = null; if (!S.quiz.rv && !S.quiz.transit) S.mine = true; mark(k); quizValid('rv'); quizValid('transit'); touch(); if (k === 'a' || k === 'T') fit(true); });
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.mi) { const n = MIS[S.tab].length; MI[S.tab] = ((MI[S.tab] || 0) + +d.mi + n) % n; buildMissions(); }
+$('#bar').addEventListener('input', e => { const k = e.target.id.slice(2); if (!CTL[k]) return; const v = CTL[k].from(e.target.value / 1000); if (k === 'ratio' || k === 'sep') { S[k] = v; S.sunJup = false; touch(); fit(); return; } if (k === 'vel' || k === 'ang') { S[k] = v; S.mover = null; touch(); return; } if (k === 'beta') { S.beta = v; S.mode = 'line'; dopSeed(true); touch(); return; } if (k === 'T') S.custom = null; S[k] = v; S.preset = null; if (!S.quiz.rv && !S.quiz.transit) S.mine = true; mark(k); quizValid('rv'); quizValid('transit'); touch(); if (k === 'a' || k === 'T') fit(true); });
+// − + 단추: 값이 눈에 보이게 바뀔 때까지 조금씩 옮긴다. 누르고 있으면 되풀이한다
+const nudge = d => { const i = document.querySelector('.ctl.on input'), o = $('#o_' + i.id.slice(2)), was = o.textContent, v0 = +i.value; for (let k = 2; k <= 60; k += 1) { const v = clamp(v0 + d * k, 0, 1000); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); refresh(); if (o.textContent !== was || v === 0 || v === 1000) break; } };
+document.querySelectorAll('.nud').forEach(b => { let t = 0; const d = +b.dataset.d, stop = () => { clearTimeout(t); t = 0; };
+  b.addEventListener('pointerdown', e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 터치 */ } nudge(d); const go = () => { nudge(d); t = setTimeout(go, 70); }; stop(); t = setTimeout(go, 400); });
+  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, stop); b.addEventListener('click', e => { if (!e.detail) nudge(d); }); });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.par) showPar(d.par); if (d.seg) showSeg(d.seg === 'm'); if (d.mi) { const n = MIS[S.tab].length; MI[S.tab] = ((MI[S.tab] || 0) + +d.mi + n) % n; buildMissions(); }
   if (d.mv) { const m = MOVERS[d.mv]; S.vel = Math.hypot(m.vr, m.vt); S.ang = Math.atan2(m.vt, -m.vr) * 180 / Math.PI; S.mover = d.mv; touch(); }
   if (d.ratio) { S.ratio = +d.ratio; S.sep = 10; S.sunJup = S.ratio === 1047; touch(); fit(); } if (d.mode) { S.mode = d.mode === 'circle' ? 'circle' : 'line'; S.beta = d.mode === 'line' ? .4 : d.mode === 'back' ? -.4 : 0; dopSeed(); touch(); setPlay(true); }
   if (d.sc) { S.space = d.sc === '1'; touch(); } if (b.id === 'tp') { S.hasP = !S.hasP; touch(); } if (b.id === 'path') { pathAlpha(); touch(); } if (d.pre) preset(d.pre); if (b.id === 'ex') { example(); buildMissions(); refresh(); fit(); } if (d.quiz) startQuiz(d.quiz); if (d.quit) { S.quiz[d.quit] = null; buildMissions(); refresh(); }
@@ -532,9 +563,9 @@ $('#quality').onclick = () => { autoQ = false; setQ((ql + 1) % 3); }; let autoQ 
 
 // ───────── 배치와 카메라 ─────────
 let W = 1, H = 1, F = { x: 0, y: 0, w: 1, h: 1 };
-function layout() { W = innerWidth; H = innerHeight; R.setSize(W, H, false); const d = $('#dock').getBoundingClientRect(); const sx = $('#scope').style.display === 'none' ? 0 : $('#scope').getBoundingClientRect().right; // 망원경 창이 손잡이·행성을 덮지 않게 비켜 배치
+function layout() { W = innerWidth; H = innerHeight; R.setSize(W, H, false); document.documentElement.style.setProperty('--barh', $('#bar').offsetHeight + 'px'); const d = $('#dock').getBoundingClientRect(), by = $('#bar').getBoundingClientRect().top; const sx = $('#scope').style.display === 'none' ? 0 : $('#scope').getBoundingClientRect().right; // 망원경 창이 손잡이·행성을 덮지 않게 비켜 배치
   const top = Math.max(56, $('#lead').getBoundingClientRect().bottom - (S.tab === 'rv' || S.tab === 'transit' ? 26 : 4)), low = S.tab === 'cm' || S.tab === 'hz' ? 40 : 14;
-  F = { x: sx, y: top, w: d.right - sx, h: Math.max(80, d.top - low - top) };
+  F = { x: sx, y: top, w: d.left - sx, h: Math.max(80, by - low - top) };
   cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - (F.x + F.w / 2), H / 2 - (F.y + F.h / 2), W, H); cam.updateProjectionMatrix();
   for (const c of ['#c1', '#c2']) { const e = $(c), r = e.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); e.width = Math.max(1, r.width * k); e.height = Math.max(1, r.height * k); e._k = k; } pts.material.uniforms.uP.value = R.getPixelRatio(); }
 new ResizeObserver(() => layout()).observe($('#c1')); // 제목이 채워지며 그래프 높이가 바뀌어도 찌그러지지 않게
@@ -639,7 +670,7 @@ function spectrum(v, K, over) {
 
 // ───────── ① 질량 중심 ─────────
 // 태양과 목성일 때는 실제 비율(태양 반지름 0.00465 AU, 거리 5.2 AU), 그 밖에는 별 반지름을 0.7칸으로 둔 모형
-const STAR = .7, SEE = 80; // SEE: 시소 그림의 좌우 여백
+const STAR = .7, SEE = 40; // SEE: 시소 그림의 좌우 여백
 const starR = () => S.sunJup ? S.sep * .00465 / 5.2 : STAR;
 const ctx2 = id => { const c = $(id), g = c.getContext('2d'), k = c._k || 1; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, c.width, c.height); g.font = '13px Pretendard,sans-serif'; g.setLineDash([]); return { g, w: c.width / k, h: c.height / k }; };
 const ball = (g, x, y, r, c) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = c; g.fill(); };
@@ -652,12 +683,12 @@ function cmCharts() {
     ball(g, x0, y, rs, '#ffcf6b'); ball(g, x1, y, rp, small ? '#ff9a5c' : '#6fb1ff');
     const ty = y + Math.max(4, Math.sqrt(Math.max(0, rs * rs - (xc - x0) ** 2)) + 2); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(xc, ty); g.lineTo(xc - 13, ty + 22); g.lineTo(xc + 13, ty + 22); g.fill();
     g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); for (const q of [-1, 1]) { g.moveTo(xc + q * 19, ty + 8); g.lineTo(xc + q * 25, ty + 14); g.lineTo(xc + q * 19, ty + 20); } g.stroke();
-    g.textAlign = 'center'; g.fillStyle = '#eef2fa'; g.fillText('질량 중심', clamp(xc, x0 + 36, x1 - 40), ty + 39); g.textAlign = 'left'; g.fillStyle = '#ffcf6b'; g.fillText(`별: 질량 ${S.ratio} × 거리 ${f(b.star)}칸 = ${f(S.ratio * b.star)}`, 12, h - 8); g.textAlign = 'right'; g.fillStyle = small ? '#ff9a5c' : '#6fb1ff'; g.fillText(`${small ? '작은 별' : '행성'}: 질량 1 × 거리 ${f(b.planet)}칸 = ${f(b.planet)}`, w - 12, h - 8); }
+    g.textAlign = 'center'; g.fillStyle = '#eef2fa'; g.fillText('질량 중심', clamp(xc, x0 + 36, x1 - 40), ty + 39); g.textAlign = 'left'; g.fillStyle = '#ffcf6b'; const q1 = w < 350 ? '' : '질량 ', q2 = w < 350 ? '' : '거리 '; g.fillText(`별: ${q1}${S.ratio} × ${q2}${f(b.star)}칸 = ${f(S.ratio * b.star)}`, 12, h - 8); g.textAlign = 'right'; g.fillStyle = small ? '#ff9a5c' : '#6fb1ff'; g.fillText(`${small ? '작은 별' : '행성'}: ${q1}1 × ${q2}${f(b.planet)}칸 = ${f(b.planet)}`, w - 12, h - 8); }
   { const { g, w, h } = ctx2('#c2'), R0 = starR(), m = S.sunJup ? b.star + R0 : 5 + STAR, nar = w < h + 118, top = nar ? 24 : 0, /* 좁으면 글자를 위 한 줄로 */ rad = Math.max(10, Math.min((h - top) / 2 - 6, w / 2 - 8)), k = rad / m, cx = nar ? w / 2 : w - rad - 12, cy = top + (h - top) / 2, a = TAU * (S.ph + .5), x = cx + Math.cos(a) * b.star * k, y = cy - Math.sin(a) * b.star * k, circ = r => { g.beginPath(); g.arc(cx, cy, r * k, 0, TAU); };
     if (!S.sunJup) { g.strokeStyle = 'rgba(169,180,201,.28)'; g.lineWidth = 1; for (let i = 1; i <= 5; i++) { circ(i); g.stroke(); } }
     circ(b.star); g.fillStyle = 'rgba(255,207,107,.20)'; g.fill(); g.strokeStyle = '#ffcf6b'; g.lineWidth = 2.5; g.stroke(); g.globalAlpha = .6; ball(g, x, y, R0 * k, '#ffcf6b'); g.globalAlpha = 1; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); ball(g, x, y, 3, '#5a3c00'); cross(g, cx, cy, 6);
     g.textAlign = 'left'; g.fillStyle = '#a9b4c9'; g.fillText('원의 반지름', 10, nar ? 17 : h / 2 - 10); g.fillStyle = '#ffcf6b'; g.font = '600 20px Pretendard,sans-serif'; g.fillText(f(b.star) + '칸', nar ? 84 : 10, nar ? 18 : h / 2 + 15); }
-  head('시소처럼 균형을 이루는 자리가 질량 중심', '흰 삼각형을 좌우로 끌어 보세요', '별이 그리는 원', S.sunJup ? '크게 확대, 태양의 실제 크기 비율' : '회색 원 간격은 1칸');
+  head('시소처럼 균형 잡는 곳', '흰 삼각형을 끌어 보세요', '별이 그리는 원', S.sunJup ? '크게 확대, 태양의 실제 크기 비율' : '회색 원 간격은 1칸');
 }
 function renderCM() {
   const b = P.barycenter(S.ratio, S.sep), small = S.ratio <= 12, sp = orbPos(S.ph + .5, b.star), pp = orbPos(S.ph, b.planet), r2 = pr2() * STAR, W1 = .006 + C.r * .0011;

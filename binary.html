@@ -48,15 +48,35 @@ dialog{margin:auto;max-width:640px;width:calc(100% - 32px);max-height:calc(100% 
 @media(max-width:920px) and (orientation:portrait){:root{--ph:412px;--hole:160px;--dock:206px}aside{top:auto;left:var(--gap);right:var(--gap);width:auto;height:var(--ph);display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-content:start}.a2{margin:0}.a2 dl{border-top:0;padding-top:0}#dock{right:var(--gap);bottom:calc(var(--ph) + 2*var(--gap))}#play{right:16px;bottom:calc(var(--ph) + var(--dock) + 2*var(--gap) + 10px)}#lead{max-width:calc(100vw - 40px)}.scope #lead{max-width:calc(100vw - var(--hole) - 60px)}}
 @media(max-width:760px){nav button{padding:0 6px;font-size:14.5px}nav button[aria-selected=true]::after{left:6px;right:6px}header{gap:4px;padding-left:4px}.tools{gap:5px}.tools .btn{padding:6px 9px}}
 @media(max-width:640px){header{overflow-x:auto}:root{--ph:44%;--dock:150px;--hole:104px}aside{display:block}#side{display:none!important}#scope p,[data-sp]{display:none}#lead{font-size:14px}#dock{bottom:calc(44% + 24px)}#play{bottom:calc(44% + 184px)}}
+/* ---------- 가로 전용: 그래프와 값은 오른쪽, 막대는 아래 한 줄 ---------- */
+:root{--side:clamp(320px,33vw,430px);--barh:78px;--hole:170px;--head:54px;--B:max(10px,env(safe-area-inset-bottom));--L:max(12px,env(safe-area-inset-left));--R:max(12px,env(safe-area-inset-right));--amber:#ffb57d}
+#dock{left:auto;right:var(--R);top:calc(var(--head) + 2px);bottom:calc(var(--B) + var(--barh) + 10px);width:var(--side);height:auto;flex-direction:column;padding:10px 14px;gap:8px;overflow-y:auto;scrollbar-width:none}#dock::-webkit-scrollbar{display:none}
+#dock section{flex:1 1 0;min-height:104px;max-height:320px;padding:0}#dock section+section{border-left:0}#side{flex:1 1 0!important}
+#panel{flex:none;display:flex;flex-direction:column;gap:6px}#panel .row{margin:0;gap:6px}#panel .a1:empty{display:none}#panel .a1 .btn{padding:4px 8px;font-size:14.5px}
+.seg{display:flex;background:rgba(4,6,12,.55);border-radius:11px;padding:3px}.seg button{flex:1;min-height:40px;border-radius:9px;color:var(--sub)}.seg button[aria-pressed=true]{background:rgba(190,210,255,.17);color:var(--tx);font-weight:600}.seg b{color:var(--sun)}
+.a2{margin:0;min-height:148px}dl{border:0;padding:4px 0;gap:2px 12px;font-size:14px}#mis{border:0;padding:0}.mh h2{display:none}.mh{justify-content:center;margin:-4px 0}#panel.m #read{display:none}#panel:not(.m) #mis{display:none}.mission p{font-size:15px;line-height:1.45}.mission .row{margin:6px 0 0}.mission .btn{min-height:40px;padding:3px 10px}
+#bar{position:fixed;left:var(--L);right:var(--R);bottom:var(--B);z-index:4;display:flex;align-items:center;gap:10px;padding:8px 14px 6px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+#pars{display:flex;gap:2px;flex:none;background:rgba(4,6,12,.55);border-radius:12px;padding:3px}#pars button{min-height:50px;padding:0 11px;border-radius:9px;text-align:left;line-height:1.3;color:var(--sub);white-space:nowrap}#pars small{display:block;font-size:13px}#pars output{font-size:14.5px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}#pars button[aria-pressed=true]{background:rgba(255,181,125,.2);color:var(--amber)}#pars button[aria-pressed=true] output{color:var(--amber)}
+#ctls{flex:1;min-width:0}.ctl{display:none;margin:0}.ctl.on{display:block}.ctl small{margin-top:-3px;text-align:center;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ctl small:empty{display:block}#ctls input{height:42px;touch-action:none}
+.nud{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(190,210,255,.08);font-size:25px;line-height:1;touch-action:none}.nud:active{background:var(--amber);color:#1b1410}
+#pp{flex:none;min-height:48px;padding:0 16px;border-radius:24px;background:var(--amber);color:#1b1410;font-weight:700;white-space:nowrap}
+#play{left:var(--L);right:calc(var(--side) + var(--R) + 12px);bottom:calc(var(--B) + var(--barh) + 12px)}
+#lead{max-width:min(calc(100vw - var(--side) - 60px),600px)}.scope #lead{max-width:calc(100vw - var(--side) - var(--hole) - 80px)}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:#04060c;place-content:center;justify-items:center;text-align:center;padding:30px}#rotate svg{width:104px;height:104px;fill:none;stroke:var(--amber);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#rotate b{font-size:27px;margin-top:20px}#rotate p{color:#c9cedb;margin-top:8px;font-size:17px}
+@media(max-aspect-ratio:1/1){#rotate{display:grid}}
+@media(max-width:1120px){nav button{padding:0 9px;font-size:15px}nav button[aria-selected=true]::after{left:9px;right:9px}#bar{gap:7px;padding-inline:10px}#pars button{padding:0 7px}#pars small{font-size:12.5px}#pars output{font-size:13.5px}#pp{padding:0 12px}#lead{font-size:15px}#panel .a1 .btn{padding:4px 5px;font-size:13.5px}#panel .a1 .row{gap:5px}}
+@media(max-height:720px){:root{--hole:150px}#dock{gap:5px;padding:8px 12px}dl{font-size:13.5px;gap:0 10px}#panel .a1 .btn{min-height:38px}.seg button{min-height:36px}.a2{min-height:136px}}
 </style></head><body>
 <canvas id="gl" aria-label="3D 화면. 빈 곳을 끌면 시점이 돌고, 별과 손잡이를 끌면 움직입니다"></canvas>
 <header><nav role="tablist" id="tabs"></nav>
 <div class="tools"><button class="btn" id="real">실제 쌍성</button><button class="btn" id="help">도움말</button></div></header><p id="lead"></p>
 <div id="scope"><div id="hole"></div><p id="scopeText"></p></div>
 <div id="steps"><button class="btn" data-sub="algol">① 알골 관측</button><button class="btn" data-sub="ecl">② 두 별 바꾸기</button><button class="btn" data-sub="calc">① 질량 구하기</button><button class="btn" data-sub="ml">② 질량 광도 관계</button></div>
-<div id="play"><button class="btn" id="pp">일시정지</button><button class="btn" data-sp="0.4">느리게</button><button class="btn" data-sp="1">보통</button><button class="btn" data-sp="2.5">빠르게</button><button class="btn" id="view">지구에서 보기</button></div>
-<div id="dock"><section id="main"><h3 id="mt"></h3><canvas id="c1"></canvas></section><section id="side"><h3 id="st"></h3><canvas id="c2"></canvas></section></div>
-<aside id="panel"></aside><div id="labels"></div>
+<div id="play"><button class="btn" data-sp="0.4">느리게</button><button class="btn" data-sp="1">보통</button><button class="btn" data-sp="2.5">빠르게</button><button class="btn" id="view">지구에서 보기</button></div>
+<div id="dock"><section id="main"><h3 id="mt"></h3><canvas id="c1"></canvas></section><section id="side"><h3 id="st"></h3><canvas id="c2"></canvas></section><div id="panel"></div></div>
+<div id="bar"><div id="pars" role="group" aria-label="막대로 바꿀 값"></div><button class="nud" data-d="-1" aria-label="조금 줄이기">−</button><div id="ctls"></div><button class="nud" data-d="1" aria-label="조금 늘리기">+</button><button id="pp">일시정지</button></div>
+<div id="labels"></div>
+<div id="rotate" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="22" height="32" rx="4" opacity=".45"/><rect x="16" y="34" width="34" height="23" rx="4"/><path d="M8 32a20 20 0 0 1 9-16M17 23v-7h-7"/></svg><b>화면을 가로로 돌려 주세요</b><p>하던 내용은 그대로 이어집니다.<br>화면을 나눠 쓰고 있다면 이 창을 더 넓혀 주세요.</p></div>
 <div id="fail"><p>3D 화면을 켤 수 없습니다.<br>크롬이나 엣지 최신 버전에서 열거나, 브라우저 설정의 '하드웨어 가속'을 켜 주세요.</p></div>
 <dialog id="dlg"><h2>도움말</h2>
 <p>빈 곳을 끌면 시점이 돌고, 두 손가락을 벌리거나 휠을 굴리면 확대됩니다. 별과 노란 손잡이는 직접 끌 수 있고, 그래프를 좌우로 끌면 시간이 움직입니다.</p>
@@ -379,18 +399,24 @@ const MIS = {
     { id: 'm3', t: '이 관계로 질량을 구할 수 없는 별은?', q: ['주계열성인 시리우스 A', '적색 거성', '태양'], c: 1, a: '질량 광도 관계는 주계열성에서만 성립합니다. 거성과 백색 왜성에는 쓸 수 없습니다.' }]
 };
 const esc = x => typeof x === 'function' ? x() : x;
+const KEYOF = () => typeof KEY === 'function' ? KEY() : S.tab, PAR = {}; // 화면마다 막대로 바꾸는 값
+function showPar(k) { PAR[KEYOF()] = k; document.querySelectorAll('[data-par]').forEach(b => b.setAttribute('aria-pressed', b.dataset.par === k)); document.querySelectorAll('.ctl').forEach(e => e.classList.toggle('on', e.dataset.k === k)); }
+function showSeg(m) { $('#panel').classList.toggle('m', m); document.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.seg === 'm') === m)); }
 function buildPanel() {
   const t = KEY(), p = $('#panel'); let h = '<div class="a1">';
-  for (const k of SETS[t]) h += `<div class="ctl"><div><label for="s_${k}">${CTL[k].l}</label><output id="o_${k}"></output></div><input type="range" id="s_${k}" min="0" max="1000" step="1" style="${CTL[k].trk ? '--trk:' + CTL[k].trk : ''}"><small id="b_${k}"></small></div>`;
+  const SHORT = { mA: '별 A 질량', mB: '별 B 질량', RA: '별 A 반지름', RB: '별 B 반지름', TA: '별 A 온도', TB: '별 B 온도', a: '별 사이 거리', dist: '지구까지 거리', vA: '별 A 속도', vB: '별 B 속도', lobs: '관측한 광도', n: '기울기', b: '높이' }; // 아래 줄에 쓰는 짧은 이름
+  $('#pars').innerHTML = SETS[t].map(k => `<button data-par="${k}"><small>${SHORT[k] || CTL[k].l}</small><output id="o_${k}"></output></button>`).join('');
+  $('#ctls').innerHTML = SETS[t].map(k => `<div class="ctl" data-k="${k}"><input type="range" id="s_${k}" aria-label="${CTL[k].l}" min="0" max="1000" step="1" style="${CTL[k].trk ? '--trk:' + CTL[k].trk : ''}"><small id="b_${k}"></small></div>`).join(''); showPar(PAR[t] || SETS[t][0]);
   if (t === 'ecl') h += '<div class="row"><button class="btn" data-go="0">별 B가 가려질 때</button><button class="btn" data-go="0.5">별 A가 가려질 때</button></div>';
   if (t === 'calc') h += '<div class="row"><button class="btn" id="book">교과서 64쪽 자료</button><button class="btn" id="dbl">두 속도를 2배로</button></div>';
   if (t === 'ml') h += '<div class="row"><button class="btn" id="fit">계산한 추세선 보기</button><button class="btn" id="b35">기울기 3.5, 높이 1</button></div>';
   if (t === 'algol') h += '<div class="row"><button class="btn" id="mark">이 순간 표시</button><button class="btn" id="unmark">표시 지우기</button><button class="btn" id="near">알골 가까이 가기</button></div>';
-  h += '</div><div class="a2"><dl id="read"></dl><div id="mis"></div></div>';
-  p.innerHTML = h; p.scrollTop = 0; $('#lead').textContent = LEAD[t]; buildMissions(); refresh();
+  h += '</div><div class="seg"><button data-seg="v">관측 값</button><button data-seg="m">탐사 임무 <b id="mc"></b></button></div><div class="a2"><dl id="read"></dl><div id="mis"></div></div>';
+  p.innerHTML = h; $('#dock').scrollTop = 0; showSeg(false); $('#lead').textContent = LEAD[t]; buildMissions(); refresh();
 }
 const MI = {}; // 화면마다 지금 보고 있는 임무
 function buildMissions() {
+  { const M = MIS[KEYOF()]; $('#mc').textContent = `${M.filter(q => S.done[q.id]).length}/${M.length}`; }
   const M = MIS[KEY()], cur = MI[KEY()] || 0;
   $('#mis').innerHTML = `<div class="mh"><h2>탐사 임무</h2><div><button data-mi="-1" aria-label="이전 임무">‹</button>${M.map((m, n) => `<i class="${S.done[m.id] ? 'done' : ''}${n === cur ? ' on' : ''}"></i>`).join('')}<button data-mi="1" aria-label="다음 임무">›</button></div></div>` + MIS[KEY()].map((m, n) => { const d = S.done[m.id]; let x = `<div class="mission${d ? ' done' : ''}${n === cur ? ' cur' : ''}"><p>${m.t}</p>`;
     if (m.q) x += `<div class="row">${m.q.map((q, i) => `<button class="btn" data-q="${m.id}" data-i="${i}" aria-pressed="${S.ans[m.id] === i}">${q}</button>`).join('')}</div>`;
@@ -398,7 +424,7 @@ function buildMissions() {
     const wrong = m.q && S.ans[m.id] != null && S.ans[m.id] !== m.c && !d;
     if (d) x += `<em>${esc(d)}</em>`; else if (wrong) x += '<em>다시 생각해 보세요. 화면에서 직접 확인할 수 있습니다.</em>'; return x + '</div>'; }).join('');
 }
-function complete(m) { if (S.done[m.id]) return; S.done[m.id] = esc(m.a); const M = MIS[KEY()], c = M[MI[KEY()] || 0], z = c.quiz && S.quiz[c.quiz]; if (M.includes(m) && !(z && !z.won)) MI[KEY()] = M.indexOf(m); buildMissions(); }
+function complete(m) { if (S.done[m.id]) return; S.done[m.id] = esc(m.a); const M = MIS[KEY()], c = M[MI[KEY()] || 0], z = c.quiz && S.quiz[c.quiz]; if (M.includes(m) && !(z && !z.won)) MI[KEY()] = M.indexOf(m); buildMissions(); showSeg(true); }
 function checkMissions() {
   for (const m of MIS[KEY()]) { if (m.ok && !S.done[m.id] && m.ok()) complete(m); const z = m.quiz && S.quiz[m.quiz]; if (!z || !z.touched || z.won) continue; const s = Y(), hit = m.quiz === 'ecl' ? near5(s.RB, z.v) : near5(s.mA, z.mA) && near5(s.mB, z.mB); if (hit) { z.won = true; S.done[m.id] = null; complete(m); } }
 }
@@ -428,9 +454,14 @@ function startQuiz(k) {
   z.ref = Object.fromEntries(z.keep.map(q => [q, s[q]])); S.quiz[k] = z; S.done[MIS[k].find(m => m.quiz).id] = null; buildMissions(); refresh(); fit();
 }
 const quizValid = () => { const z = S.quiz[S.tab]; if (z && z.keep.some(q => z.ref[q] !== Y()[q])) { S.quiz[S.tab] = null; buildMissions(); } };
-$('#panel').addEventListener('input', e => { const k = e.target.id.slice(2); if (!CTL[k]) return; const v = CTL[k].from(e.target.value / 1000); if (!BIN()) { S[k] = v; touch(); return; }
+$('#bar').addEventListener('input', e => { const k = e.target.id.slice(2); if (!CTL[k]) return; if (k === 'obs') setPlay(false); const v = CTL[k].from(e.target.value / 1000); if (!BIN()) { S[k] = v; touch(); return; }
   const s = Y(); s[k] = v; if (k === 'mA' || k === 'mB') { const q = P.ms(v), c = k[1]; s['R' + c] = q.R; s['T' + c] = q.T; } S.preset = null; const z = S.quiz[S.tab]; if (z) z.touched = true; quizValid(); touch(); });
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.mi) { const n = MIS[KEY()].length; MI[KEY()] = ((MI[KEY()] || 0) + +d.mi + n) % n; buildMissions(); }
+// − + 단추: 값이 눈에 보이게 바뀔 때까지 조금씩 옮긴다. 누르고 있으면 되풀이한다
+const nudge = d => { const i = document.querySelector('.ctl.on input'), o = $('#o_' + i.id.slice(2)), was = o.textContent, v0 = +i.value; for (let k = 2; k <= 60; k += 1) { const v = clamp(v0 + d * k, 0, 1000); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); refresh(); if (o.textContent !== was || v === 0 || v === 1000) break; } };
+document.querySelectorAll('.nud').forEach(b => { let t = 0; const d = +b.dataset.d, stop = () => { clearTimeout(t); t = 0; };
+  b.addEventListener('pointerdown', e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 터치 */ } nudge(d); const go = () => { nudge(d); t = setTimeout(go, 70); }; stop(); t = setTimeout(go, 400); });
+  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, stop); b.addEventListener('click', e => { if (!e.detail) nudge(d); }); });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.par) showPar(d.par); if (d.seg) showSeg(d.seg === 'm'); if (d.mi) { const n = MIS[KEY()].length; MI[KEY()] = ((MI[KEY()] || 0) + +d.mi + n) % n; buildMissions(); }
   if (b.id === 'mark') { if (!S.marks.some(x => Math.abs(x - S.obs) < .05) && S.marks.length < 6) S.marks = [...S.marks, S.obs].sort((x, y) => x - y); touch(); } if (b.id === 'unmark') { S.marks = []; touch(); }
   if (b.id === 'near') { const { name, ...v } = PRESETS.algol; S.sys.ecl = { ...v }; S.quiz.ecl = null; S.near = true; S.done.g3 = S.done.g3 || esc(MIS.algol[2].a); S.preset = null; S.ph = .40; setTab('ecl'); setPlay(true); }
   if (d.go) { setPlay(false); S.ph = +d.go; } if (b.id === 'book') { S.Pd = 18; S.vA = 20; S.vB = 60; touch(); } if (b.id === 'dbl') { const k = Math.min(2, 150 / Math.max(S.vA, S.vB)); S.vA *= k; S.vB *= k; touch(); }
@@ -439,7 +470,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
   if (d.q) { const m = MIS[KEY()].find(x => x.id === d.q); S.ans[m.id] = +d.i; if (+d.i === m.c) complete(m); buildMissions(); } });
 function setTab(t, sub) { S.tab = t; if (sub) S.sub = sub; const k = KEY(); Object.values(labs).forEach(e => e.style.display = 'none'); S.earthView = false; if (k === 'ml') buildML(); const ec = t === 'ecl' || t === 'algol'; if (ec) S.esub = t; document.body.className = (ec || t === 'mass' ? 'steps ' : '') + (t === 'vis' || t === 'ecl' ? 'scope' : ''); $('#real').style.display = BIN() ? '' : 'none';
   $('#steps').style.display = ec || t === 'mass' ? '' : 'none'; document.querySelectorAll('[data-sub]').forEach(b => { b.style.display = (b.dataset.sub === 'algol' || b.dataset.sub === 'ecl') === ec ? '' : 'none'; b.setAttribute('aria-pressed', b.dataset.sub === k); });
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === (ec ? 'ecl' : t))); $('#view').style.display = BIN() ? '' : 'none'; $('#play').style.display = k === 'ml' ? 'none' : ''; $('#scope').style.display = t === 'vis' || t === 'ecl' ? '' : 'none';
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === (ec ? 'ecl' : t))); $('#view').style.display = BIN() ? '' : 'none'; $('#play').style.display = $('#pp').style.display = k === 'ml' ? 'none' : ''; $('#scope').style.display = t === 'vis' || t === 'ecl' ? '' : 'none';
   $('#c1').style.cursor = k === 'ml' ? 'default' : ''; $('#c2').classList.toggle('grab', k === 'calc');
   qHold = Math.max(qHold, time + 2); frames = spent = 0; viewBtn(); buildPanel(); layout(); resetCam(); }
 $('#tabs').innerHTML = TABS.map(t => `<button role="tab" data-t="${t[0]}">${t[1]}</button>`).join('');
@@ -460,8 +491,8 @@ $('#quality').onclick = () => { autoQ = false; setQ((ql + 1) % 3); }; let autoQ 
 
 // ───────── 배치와 카메라 ─────────
 let W = 1, H = 1, F = { x: 0, y: 0, w: 1, h: 1 };
-function layout() { W = innerWidth; H = innerHeight; R.setSize(W, H, false); const d = $('#dock').getBoundingClientRect(); const sx = $('#scope').style.display === 'none' ? 0 : $('#scope').getBoundingClientRect().right; // 망원경 창이 손잡이·별을 덮지 않게 비켜 배치
-  const k = KEY(), top = Math.max(56, $('#lead').getBoundingClientRect().bottom - (k === 'ml' || k === 'algol' ? 0 : 16)), low = k === 'algol' || k === 'calc' ? 34 : 14; F = { x: sx, y: top, w: d.right - sx, h: Math.max(80, d.top - low - top) };
+function layout() { W = innerWidth; H = innerHeight; R.setSize(W, H, false); document.documentElement.style.setProperty('--barh', $('#bar').offsetHeight + 'px'); const d = $('#dock').getBoundingClientRect(), by = $('#bar').getBoundingClientRect().top; const sx = $('#scope').style.display === 'none' ? 0 : $('#scope').getBoundingClientRect().right; // 망원경 창이 손잡이·별을 덮지 않게 비켜 배치
+  const k = KEY(), top = Math.max(56, $('#lead').getBoundingClientRect().bottom - (k === 'ml' || k === 'algol' ? 0 : 16)), low = k === 'algol' || k === 'calc' ? 34 : 14; F = { x: sx, y: top, w: d.left - sx, h: Math.max(80, by - low - top) };
   cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - (F.x + F.w / 2), H / 2 - (F.y + F.h / 2), W, H); cam.updateProjectionMatrix();
   for (const c of ['#c1', '#c2']) { const e = $(c), r = e.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); e.width = Math.max(1, r.width * k); e.height = Math.max(1, r.height * k); e._k = k; } pts.material.uniforms.uP.value = obP.material.uniforms.uP.value = R.getPixelRatio(); }
 new ResizeObserver(() => layout()).observe($('#c1')); // 제목이 채워지며 그래프 높이가 바뀌어도 찌그러지지 않게
