@@ -18,7 +18,7 @@ aside,#dock{position:fixed;background:var(--panel);border:1px solid var(--line);
 aside{right:max(var(--gap),env(safe-area-inset-right));top:var(--head);bottom:max(var(--gap),env(safe-area-inset-bottom));width:var(--side);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;z-index:4;scrollbar-width:thin;scrollbar-color:#46526b transparent;display:flex;flex-direction:column}
 .a2{margin-top:auto}
 h2{font-size:16px;font-weight:600}
-#lead{position:fixed;left:20px;top:66px;max-width:min(calc(100vw - var(--side) - 60px),620px);z-index:2;pointer-events:none;color:#d3d9e6;font-size:16px;text-shadow:0 0 6px #000,0 0 3px #000}.steps #lead{background:rgba(5,7,13,.62);box-shadow:0 0 12px 9px rgba(5,7,13,.62);border-radius:4px}
+#lead{position:fixed;left:20px;top:66px;max-width:min(calc(100vw - var(--side) - 60px),620px);z-index:2;pointer-events:none;color:#d3d9e6;font-size:16px;text-shadow:0 0 6px #000,0 0 3px #000}
 .steps #lead{top:120px}.scope #lead{left:calc(var(--hole) + 38px);max-width:calc(100vw - var(--side) - var(--hole) - 80px)}
 .steps.scope #scope{top:120px}
 .ctl{margin-bottom:4px}.ctl div{display:flex;justify-content:space-between;gap:8px;line-height:22px}.ctl output{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.ctl small{color:var(--sub);display:block;font-size:13px;line-height:17px;margin-top:-4px}.ctl small:empty{display:none}
@@ -63,11 +63,16 @@ dialog{margin:auto;max-width:640px;width:calc(100% - 32px);max-height:calc(100% 
 #play{left:var(--L);right:calc(var(--side) + var(--R) + 12px);bottom:calc(var(--B) + var(--barh) + 12px)}
 #lead{max-width:min(calc(100vw - var(--side) - 60px),600px)}.scope #lead{max-width:calc(100vw - var(--side) - var(--hole) - 80px)}
 #rotate{display:none;position:fixed;inset:0;z-index:20;background:#04060c;place-content:center;justify-items:center;text-align:center;padding:30px}#rotate svg{width:104px;height:104px;fill:none;stroke:var(--amber);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#rotate b{font-size:27px;margin-top:20px}#rotate p{color:#c9cedb;margin-top:8px;font-size:17px}
+/* 첫 화면으로 나가기: 시작 안내에서도 늘 보인다 */
+#exit{position:fixed;z-index:6;left:calc(var(--L) + 2px);top:calc(7px + env(safe-area-inset-top));height:44px;display:flex;align-items:center;gap:6px;padding:0 13px 0 10px;border-radius:22px;border:1px solid var(--line);background:rgba(190,210,255,.1);color:var(--text);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;touch-action:manipulation;-webkit-touch-callout:none}
+#exit:active{background:var(--amber);color:#1b1410}#exit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{padding-left:calc(var(--L) + 118px)}#exit{top:5px}#lead{text-shadow:0 0 3px #05070d,0 0 6px #05070d,0 0 12px #05070d,0 0 20px #05070d}
 @media(max-aspect-ratio:1/1){#rotate{display:grid}}
 @media(max-width:1120px){nav button{padding:0 9px;font-size:15px}nav button[aria-selected=true]::after{left:9px;right:9px}#bar{gap:7px;padding-inline:10px}#pars button{padding:0 7px}#pars small{font-size:12.5px}#pars output{font-size:13.5px}#pp{padding:0 12px}#lead{font-size:15px}#panel .a1 .btn{padding:4px 5px;font-size:13.5px}#panel .a1 .row{gap:5px}}
 @media(max-height:720px){:root{--hole:150px}#dock{gap:5px;padding:8px 12px}dl{font-size:13.5px;gap:0 10px}#panel .a1 .btn{min-height:38px}.seg button{min-height:36px}.a2{min-height:136px}}
 </style></head><body>
 <canvas id="gl" aria-label="3D 화면. 빈 곳을 끌면 시점이 돌고, 별과 손잡이를 끌면 움직입니다"></canvas>
+<a id="exit" href="./" aria-label="우주 입체관 첫 화면으로 나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg>첫 화면</a>
 <header><nav role="tablist" id="tabs"></nav>
 <div class="tools"><button class="btn" id="real">실제 쌍성</button><button class="btn" id="help">도움말</button></div></header><p id="lead"></p>
 <div id="scope"><div id="hole"></div><p id="scopeText"></p></div>
@@ -673,5 +678,6 @@ derive(); setTab('vis'); setQ(2); C.az = C.taz; C.el = C.tel; C.r = C.tr; C.t.co
 { R.compile(scene, cam); R.compile(s2, ocam); } // 다른 화면의 그림도 미리 준비해 처음 열 때 덜 멈추게
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(frame));
 })();
+if (location.protocol === 'file:') document.getElementById('exit').href = 'https://eisteo.github.io/space-3d/'; // 파일로 열었을 때는 웹의 첫 화면으로
 </script>
 </body></html>
