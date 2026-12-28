@@ -16,7 +16,7 @@ main a{position:relative;display:flex;align-items:flex-end;overflow:hidden;color
 main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x) var(--y);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 main a::after{content:"";position:absolute;inset:15% 0 0;background:linear-gradient(transparent,rgba(4,6,12,.62) 45%,rgba(4,6,12,.94) 80%)}
 main div{position:relative;z-index:1;padding:26px 24px 30px}h2{margin:0 0 6px;font-size:clamp(24px,2.1vw,30px);line-height:1.2;letter-spacing:-.02em}
-main p{margin:0;color:#d5d9e3;max-width:24em;min-height:3.1em}main span{display:inline-block;margin-top:14px;padding:9px 18px;border:1px solid rgba(214,226,255,.4);border-radius:12px;background:rgba(10,15,28,.6);transition:background .2s,color .2s}
+main small{display:block;margin-bottom:5px;font-size:14px;color:#ffc79a}main small b{white-space:nowrap}main p{margin:0;color:#d5d9e3;max-width:24em;min-height:3.1em}main span{display:inline-block;margin-top:14px;padding:9px 18px;border:1px solid rgba(214,226,255,.4);border-radius:12px;background:rgba(10,15,28,.6);transition:background .2s,color .2s}
 main a:hover img,main a:focus-visible img{transform:scale(1.05)}main a:hover span,main a:focus-visible span{background:#f3efe6;color:#10131c}
 a:focus-visible{outline:3px solid #ffb57d;outline-offset:-3px}
 footer{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:14px max(16px,env(safe-area-inset-bottom));font-size:14px;color:#a9b0c0}footer a{color:#b9ccff;text-underline-offset:4px}
@@ -25,16 +25,16 @@ footer{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:14px max(16px,env(
 main a::after{inset:0;background:linear-gradient(90deg,#04060c var(--m),rgba(4,6,12,.55) 58%,transparent 80%)}}
 @media(prefers-reduced-motion:reduce){main img{transition:none}main a:hover img{transform:none}}
 </style></head><body>
-<header><h1>우주 입체관</h1><p>우주를 직접 돌리고, 끌고, 바꿔 보세요. 하나를 고르면 바로 시작합니다.</p></header>
+<header><h1>우주 입체관</h1><p>우주를 직접 돌리고, 끌고, 바꿔 보세요. 교과서 순서로 놓았지만 어느 것부터 골라도 됩니다.</p></header>
 <main>
-<a href="stars.html" style="--x:53%;--y:0%;--m:27%"><img src="img/stars.jpg" alt=""><div><h2>별자리</h2><p>오리온자리를 옆에서 보면 어떤 모양일까요? 별을 끌어 지구와의 거리도 바꿔 보세요.</p><span>열기</span></div></a>
-<a href="clusters.html" style="--x:86%;--y:49%;--m:6%"><img src="img/clusters.jpg" alt=""><div><h2>은하의 중심 찾기</h2><p>태양은 우리은하의 중심일까요? 태양을 옮기고 구상 성단을 세어 알아보세요.</p><span>열기</span></div></a>
-<a href="galaxy.html" style="--x:26%;--y:36%;--m:32%"><img src="img/galaxy.jpg" alt=""><div><h2>우리은하의 회전</h2><p>질량을 바꾸면 별의 속도는 어떻게 될까요? 보이지 않는 암흑 물질도 찾아보세요.</p><span>열기</span></div></a>
-<a href="eclipse.html" style="--x:36%;--y:24%;--m:34%"><img src="img/eclipse.jpg" alt=""><div><h2>식현상</h2><p>별을 끌어 다른 별을 가려 보세요. 어느 별이 가려질 때 더 어두워질까요?</p><span>열기</span></div></a>
-<a href="binary.html" style="--x:50%;--y:0%;--m:27%"><img src="img/binary.jpg" alt=""><div><h2>쌍성 관측소</h2><p>알골은 왜 잠깐씩 어두워질까요? 두 별을 움직여 별의 질량도 구해 보세요.</p><span>열기</span></div></a>
-<a href="doppler.html" style="--x:86%;--y:32%;--m:22%"><img src="img/doppler.jpg" alt=""><div><h2>별빛의 흔들림</h2><p>흡수선을 재서 속도 곡선을 그리고, 보이지 않는 짝을 찾아보세요.</p><span>열기</span></div></a>
-<a href="exoplanet.html" style="--x:50%;--y:0%;--m:27%"><img src="img/exoplanet.jpg" alt=""><div><h2>외계 행성 탐사</h2><p>도플러 효과부터 차례로 익히고, 보이지 않는 행성을 찾아보세요.</p><span>열기</span></div></a>
-<a href="kepler.html" style="--x:62%;--y:52%;--m:8%"><img src="img/kepler.jpg" alt=""><div><h2>케플러 궤도</h2><p>행성을 던져 궤도를 만들고, 핼리 혜성을 따라 날아 보세요.</p><span>열기</span></div></a>
+<a href="kepler.html" style="--x:62%;--y:52%;--m:8%"><img src="img/kepler.jpg" alt=""><div><small>I 우주 탐사와 행성계 <b>22~27쪽</b></small><h2>케플러 궤도</h2><p>행성을 던져 궤도를 만들고, 핼리 혜성을 따라 날아 보세요.</p><span>열기</span></div></a>
+<a href="exoplanet.html" style="--x:50%;--y:0%;--m:27%"><img src="img/exoplanet.jpg" alt=""><div><small>I 우주 탐사와 행성계 <b>34~38쪽</b></small><h2>외계 행성 탐사</h2><p>도플러 효과부터 차례로 익히고, 보이지 않는 행성을 찾아보세요.</p><span>열기</span></div></a>
+<a href="stars.html" style="--x:53%;--y:0%;--m:27%"><img src="img/stars.jpg" alt=""><div><small>II 태양과 별의 관측 <b>58~61쪽</b></small><h2>별자리</h2><p>오리온자리를 옆에서 보면 어떤 모양일까요? 별을 끌어 지구와의 거리도 바꿔 보세요.</p><span>열기</span></div></a>
+<a href="binary.html" style="--x:50%;--y:0%;--m:27%"><img src="img/binary.jpg" alt=""><div><small>II 태양과 별의 관측 <b>62~66쪽</b></small><h2>쌍성 관측소</h2><p>알골은 왜 잠깐씩 어두워질까요? 두 별을 움직여 별의 질량도 구해 보세요.</p><span>열기</span></div></a>
+<a href="eclipse.html" style="--x:36%;--y:24%;--m:34%"><img src="img/eclipse.jpg" alt=""><div><small>II 태양과 별의 관측 <b>62~66쪽</b></small><h2>식현상</h2><p>별을 끌어 다른 별을 가려 보세요. 어느 별이 가려질 때 더 어두워질까요?</p><span>열기</span></div></a>
+<a href="doppler.html" style="--x:86%;--y:32%;--m:22%"><img src="img/doppler.jpg" alt=""><div><small>II 태양과 별의 관측 <b>62~64쪽</b></small><h2>별빛의 흔들림</h2><p>흡수선을 재서 속도 곡선을 그리고, 보이지 않는 짝을 찾아보세요.</p><span>열기</span></div></a>
+<a href="clusters.html" style="--x:86%;--y:49%;--m:6%"><img src="img/clusters.jpg" alt=""><div><small>III 은하와 우주 <b>85~87쪽</b></small><h2>은하의 중심 찾기</h2><p>태양은 우리은하의 중심일까요? 태양을 옮기고 구상 성단을 세어 알아보세요.</p><span>열기</span></div></a>
+<a href="galaxy.html" style="--x:26%;--y:36%;--m:32%"><img src="img/galaxy.jpg" alt=""><div><small>III 은하와 우주 <b>94~97쪽</b></small><h2>우리은하의 회전</h2><p>질량을 바꾸면 별의 속도는 어떻게 될까요? 보이지 않는 암흑 물질도 찾아보세요.</p><span>열기</span></div></a>
 </main>
-<footer><span>설치와 로그인이 필요 없습니다.</span><span>탐구 노트에 쓴 내용은 어디로도 전송되지 않고 저장되지도 않습니다. 창을 닫기 전에 복사하세요.</span><a href="LICENSES.txt">출처와 라이선스</a></footer>
+<footer><span>쪽수는 미래엔 행성우주과학 교과서를 따랐습니다.</span><span>설치와 로그인이 필요 없습니다.</span><span>탐구 노트에 쓴 내용은 어디로도 전송되지 않고 저장되지도 않습니다. 창을 닫기 전에 복사하세요.</span><a href="LICENSES.txt">출처와 라이선스</a></footer>
 </body></html>

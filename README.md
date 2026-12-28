@@ -4,13 +4,15 @@
 
 **시작하기: https://eisteo.github.io/space-3d/**
 
-- [별자리](https://eisteo.github.io/space-3d/stars.html)
-- [은하의 중심 찾기](https://eisteo.github.io/space-3d/clusters.html)
-- [우리은하의 회전](https://eisteo.github.io/space-3d/galaxy.html)
-- [식현상](https://eisteo.github.io/space-3d/eclipse.html)
-- [쌍성 관측소](https://eisteo.github.io/space-3d/binary.html)
-- [별빛의 흔들림](https://eisteo.github.io/space-3d/doppler.html)
-- [외계 행성 탐사](https://eisteo.github.io/space-3d/exoplanet.html)
-- [케플러 궤도](https://eisteo.github.io/space-3d/kepler.html)
+미래엔 행성우주과학 교과서의 순서입니다.
+
+- [케플러 궤도](https://eisteo.github.io/space-3d/kepler.html): I 우주 탐사와 행성계 22~27쪽
+- [외계 행성 탐사](https://eisteo.github.io/space-3d/exoplanet.html): I 우주 탐사와 행성계 34~38쪽
+- [별자리](https://eisteo.github.io/space-3d/stars.html): II 태양과 별의 관측 58~61쪽
+- [쌍성 관측소](https://eisteo.github.io/space-3d/binary.html): II 태양과 별의 관측 62~66쪽
+- [식현상](https://eisteo.github.io/space-3d/eclipse.html): II 태양과 별의 관측 62~66쪽
+- [별빛의 흔들림](https://eisteo.github.io/space-3d/doppler.html): II 태양과 별의 관측 62~64쪽
+- [은하의 중심 찾기](https://eisteo.github.io/space-3d/clusters.html): III 은하와 우주 85~87쪽
+- [우리은하의 회전](https://eisteo.github.io/space-3d/galaxy.html): III 은하와 우주 94~97쪽
 
 자료 출처와 라이선스는 [LICENSES.txt](LICENSES.txt)에 있습니다. 구상 성단 자료(Harris 2010)는 무료로만 나눌 수 있습니다.
