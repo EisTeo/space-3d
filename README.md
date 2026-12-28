@@ -8,7 +8,9 @@
 - [구상 성단](https://eisteo.github.io/space-3d/clusters.html)
 - [은하의 회전](https://eisteo.github.io/space-3d/galaxy.html)
 - [식현상](https://eisteo.github.io/space-3d/eclipse.html)
+- [쌍성 관측소](https://eisteo.github.io/space-3d/binary.html)
 - [별빛의 흔들림](https://eisteo.github.io/space-3d/doppler.html)
+- [외계 행성 탐사](https://eisteo.github.io/space-3d/exoplanet.html)
 - [케플러 법칙](https://eisteo.github.io/space-3d/kepler.html)
 
 자료 출처와 라이선스는 [LICENSES.txt](LICENSES.txt)에 있습니다. 구상 성단 자료(Harris 2010)는 무료로만 나눌 수 있습니다.
