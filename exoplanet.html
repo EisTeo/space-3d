@@ -554,6 +554,10 @@ $('#tabs').innerHTML = TABS.map(t => `<button role="tab" data-t="${t[0]}">${t[1]
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t === 'dop' ? S.sub : b.dataset.t); };
 $('#steps').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.sub); };
 $('#pp').onclick = () => { S.play = !S.play; $('#pp').textContent = S.play ? '일시정지' : '재생'; };
+// 스페이스 바로 재생과 멈추기. Tab 으로 고른 단추에서는 그 단추가 눌리게 둔다
+{ let mouse = true; addEventListener('pointerdown', () => { mouse = true; }, true);
+  addEventListener('keydown', e => { if (e.key === 'Tab') mouse = false; if (e.key !== ' ' || e.repeat || document.body.classList.contains('quizon') || $('#pp').offsetParent === null) return; const b = e.target.closest?.('button,a,input,[role=dialog]'); if (b && !(mouse && b.matches('button,input[type=range]') && !b.closest('[role=dialog]'))) return; e.preventDefault(); $('#pp').click(); });
+  addEventListener('keyup', e => { if (e.key === ' ' && mouse && e.target.matches?.('button')) e.preventDefault(); }); }
 const setPlay = v => { if (S.play !== v) $('#pp').click(); };
 $('#play').addEventListener('click', e => { if (e.target.dataset.sp) { S.speed = +e.target.dataset.sp; spBtn(); setPlay(true); } });
 const spBtn = () => document.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === S.speed)); spBtn();
@@ -594,6 +598,7 @@ const fingers = new Map(); let pinch = null; const span = () => { const [a, b] =
 cv.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 터치 */ } if (fingers.size === 2) { endDrag(); pinch = { d: span(), r: C.tr }; } if (pinch) return; drag = { k: pick(e) || 'cam', x: e.clientX, y: e.clientY, tilt: S.tilt }; if (drag.k === 'src') { drag.pause = !S.play; S.mode = 'drag'; S.beta = 0; DP.tx = DP.x; DP.ty = DP.y; setPlay(true); touch(); } if (drag.k === 'planet' || drag.k === 'cmS' || drag.k === 'cmP') { drag.was = S.play; setPlay(false); } cv.classList.add('drag'); });
 cv.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]); if (pinch) { if (fingers.size === 2) C.tr = clamp(pinch.r * pinch.d / span(), 3, 90); return; }
   if (!drag) { cv.classList.toggle('hot', !!pick(e)); return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  { const q = drag.k === 'tilt' ? 'tilt' : drag.k === 'planet' && (S.tab === 'hz' || S.tab === 'lens') ? 'a' : 0; if (q && !drag.par && SETS[S.tab].includes(q)) { drag.par = 1; showPar(q); } } // 끄는 것에 맞춰 아래 막대도 바꾼다
   if (drag.k === 'cam') { if (S.earthView && Math.hypot(dx, dy) > 6) { S.earthView = false; viewBtn(); } C.taz -= dx * .006; C.tel = clamp(C.tel + dy * .005, -1.35, 1.5); drag.x = e.clientX; drag.y = e.clientY; return; }
   if (drag.k === 'tilt') { let t = clamp(drag.tilt - dy * .32, 0, 90); if (t < 1.2) t = 0; if (t > 88.8) t = 90; S.mine = true; S.tilt = Math.round(t * 10) / 10; S.preset = null; quizValid('rv'); quizValid('transit'); touch(); return; }
   setRay(e);
@@ -615,6 +620,10 @@ const scrub = (el, fn) => { let on = false, was, x0; el.addEventListener('pointe
 }
 scrub($('#c1'), e => { const r = $('#c1').getBoundingClientRect(), u = clamp((e.clientX - r.left - PAD.l) / (r.width - PAD.l - PAD.r), 0, 1);
   if (S.tab === 'transit') S.ph = (u * 2 - 1) * D.zoom; else if (S.tab === 'rv') S.ph = clampPh(u * 2); else if (S.tab === 'lens') S.tau = -1.6 + 3.2 * u; else { S.a = clamp(.03 * Math.pow(400, u), .03, 12); S.preset = null; S.mine = true; touch(); fit(); } });
+{ // 별의 흡수선: 아래 그래프를 끌면 시선 속도가 바뀐다. 접선 속도는 그대로 둔다
+  const el = $('#c2'); let on = false, vt = 0; const mv = e => { const r = el.getBoundingClientRect(), u = clamp((e.clientX - r.left - PAD.l) / (r.width - PAD.l - PAD.r), 0, 1), m = Math.sqrt(Math.max(0, 9e4 - vt * vt)); let v = clamp(-300 + 600 * u, -m, m); if (Math.abs(v) < 6) v = 0; S.vel = Math.round(Math.hypot(v, vt)); if (S.vel) S.ang = Math.round(Math.atan2(vt, -v) * 180 / Math.PI); S.mover = null; touch(); };
+  el.addEventListener('pointerdown', e => { if (S.tab !== 'line') return; on = true; vt = S.vel * Math.sin(S.ang * Math.PI / 180); if (vt < 1) vt = 0; try { el.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 터치 */ } mv(e); }); el.addEventListener('pointermove', e => { if (on && S.tab === 'line') mv(e); else el.style.cursor = S.tab === 'line' ? 'ew-resize' : ''; }); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { on = false; });
+}
 scrub($('#hole'), (e, dx) => { if (S.tab !== 'transit') return; const w = $('#hole').clientWidth / 2; S.ph = clamp(S.ph + dx / w * 1.6 / (D.t.A * TAU), -D.zoom, D.zoom); });
 
 // ───────── 그래프 ─────────
@@ -971,4 +980,14 @@ const QUIZ = [
 
 quiz({ items: QUIZ, nav: '#tabs' });
 })();</script>
+<script data-fresh>((key, ver) => { // 브라우저에서 도는 조각. 아직 아무것도 누르지 않았으면 바로 새 판을 열고, 쓰는 중이면 단추로 알린다
+  if (!/^http/.test(location.protocol)) return; let used = 0, last = 0, bar = null;
+  for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { used = 1; }, { capture: true, once: true });
+  const look = async () => { if (document.hidden || bar || Date.now() - last < 60000) return; last = Date.now(); let v; try { v = (await (await fetch('versions.json?' + last, { cache: 'no-store' })).json())[key]; } catch { return; }
+    if (!v || v === ver || new URLSearchParams(location.search).get('v') === v) return; const go = () => location.replace(location.pathname + '?v=' + v + location.hash); if (!used) return go();
+    bar = document.createElement('div'); bar.setAttribute('role', 'status'); bar.style.cssText = 'position:fixed;z-index:99;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 6px 5px 18px;border-radius:26px;background:#f3efe6;color:#10131c;font:600 15px/1.4 Pretendard,P,"Malgun Gothic",sans-serif;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+    const b = (t, css, fn) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = t; e.style.cssText = 'min-height:44px;min-width:44px;border:0;border-radius:22px;padding:0 16px;font:inherit;cursor:pointer;' + css; e.onclick = fn; return e; };
+    bar.append('고친 판이 있습니다', b('새로 열기', 'background:#10131c;color:#f3efe6;margin-left:8px', go), b('나중에', 'background:none;color:#10131c;padding:0 12px', () => { bar.hidden = true; bar.style.display = 'none'; })); document.body.append(bar); };
+  look(); for (const [t, k] of [[window, 'pageshow'], [document, 'visibilitychange']]) t.addEventListener(k, look);
+})("exoplanet","60f646ca")</script>
 </body></html>

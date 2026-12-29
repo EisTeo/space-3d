@@ -19,3 +19,7 @@
 자료 출처와 라이선스는 [LICENSES.txt](LICENSES.txt)에 있습니다. 구상 성단 자료(Harris 2010)와 흑점 수 자료(SILSO)는 무료로만 나눌 수 있습니다.
 
 식현상과 별빛의 흔들림은 쌍성 관측소로 합쳤습니다. 옛 주소(eclipse.html, doppler.html)는 쌍성 관측소로 이어집니다.
+
+## 올리는 방법
+
+완성본은 `node tools/publish.mjs 이름=완성본경로` 로 넣는다. 파일에 새 판 확인 조각이 붙고 `versions.json`과 첫 화면의 주소가 함께 바뀐다. 파일만 직접 바꾸면 학생 브라우저에 예전 판이 남을 수 있다.
