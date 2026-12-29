@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>우주 입체관</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#04060c">
-<meta name="description" content="별까지의 거리, 별자리, 구상 성단, 은하의 회전, 쌍성, 외계 행성, 케플러 법칙을 직접 움직여 보는 3차원 우주 자료">
+<meta name="description" content="태양, 별까지의 거리, 별자리, 구상 성단, 은하의 회전, 쌍성, 외계 행성, 케플러 법칙을 직접 움직여 보는 3차원 우주 자료">
 <meta property="og:title" content="우주 입체관"><meta property="og:description" content="우주를 직접 돌리고, 끌고, 바꿔 보세요."><meta property="og:image" content="https://eisteo.github.io/space-3d/img/clusters.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='7' fill='%23ffb57d'/><ellipse cx='16' cy='16' rx='15' ry='5' fill='none' stroke='%239db8ff' stroke-width='2' transform='rotate(-20 16 16)'/></svg>">
 <style>
@@ -11,7 +11,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#0
 header,footer{padding-inline:max(28px,env(safe-area-inset-left)) max(28px,env(safe-area-inset-right))}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 28px;padding-block:26px 22px}
 h1{margin:0;font-size:clamp(32px,4vw,50px);line-height:1.1;letter-spacing:-.03em}header p{margin:0;color:#c5cbd8}
-main{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(290px,1fr);gap:2px}main a{grid-column:span 3}
+main{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(290px,1fr);gap:2px}main a{grid-column:span 4}
 main a{position:relative;display:flex;align-items:flex-end;overflow:hidden;color:inherit;text-decoration:none}
 main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x) var(--y);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 main a::after{content:"";position:absolute;inset:15% 0 0;background:linear-gradient(transparent,rgba(4,6,12,.62) 45%,rgba(4,6,12,.94) 80%)}
@@ -20,8 +20,8 @@ main small{display:block;margin-bottom:5px;font-size:14px;color:#ffc79a}main sma
 main a:hover img,main a:focus-visible img{transform:scale(1.05)}main a:hover span,main a:focus-visible span{background:#f3efe6;color:#10131c}
 a:focus-visible{outline:3px solid #ffb57d;outline-offset:-3px}
 footer{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:14px max(16px,env(safe-area-inset-bottom));font-size:14px;color:#a9b0c0}footer a{color:#b9ccff;text-underline-offset:4px}
-@media(max-width:1080px){header{padding:22px 20px 16px}footer{padding-inline:20px}main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(300px,1fr)}main a:nth-child(n){grid-column:auto}main div{padding:20px}}
-@media(max-width:600px){main{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(200px,1fr)}main img{left:var(--m);object-position:50% var(--y)}main p{min-height:0;font-size:15px}main span{margin-top:10px;padding:8px 16px}main div{max-width:min(290px,74%)}
+@media(max-width:960px){header{padding:22px 20px 16px}footer{padding-inline:20px}main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(300px,1fr)}main a:nth-child(n){grid-column:auto}main a:last-child{grid-column:1/-1}main a:last-child img{left:42%;width:58%}main div{padding:20px}}
+@media(max-width:600px){main{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(200px,1fr)}main a:nth-child(n) img{left:var(--m);width:100%;object-position:50% var(--y)}main p{min-height:0;font-size:15px}main span{margin-top:10px;padding:8px 16px}main div{max-width:min(290px,74%)}
 main a::after{inset:0;background:linear-gradient(90deg,#04060c var(--m),rgba(4,6,12,.55) 58%,transparent 80%)}}
 @media(prefers-reduced-motion:reduce){main img{transition:none}main a:hover img{transform:none}}
 </style></head><body>
@@ -29,6 +29,7 @@ main a::after{inset:0;background:linear-gradient(90deg,#04060c var(--m),rgba(4,6
 <main>
 <a href="kepler.html" style="--x:62%;--y:52%;--m:8%"><img src="img/kepler.jpg" alt=""><div><small>I 우주 탐사와 행성계 <b>22~27쪽</b></small><h2>케플러 궤도</h2><p>행성을 던져 궤도를 만들고, 핼리 혜성을 따라 날아 보세요.</p><span>열기</span></div></a>
 <a href="exoplanet.html" style="--x:50%;--y:0%;--m:27%"><img src="img/exoplanet.jpg" alt=""><div><small>I 우주 탐사와 행성계 <b>34~38쪽</b></small><h2>외계 행성 탐사</h2><p>도플러 효과부터 차례로 익히고, 보이지 않는 행성을 찾아보세요.</p><span>열기</span></div></a>
+<a href="sun.html" style="--x:50%;--y:0%;--m:12%"><img src="img/sun.jpg" alt=""><div><small>II 태양과 별의 관측 <b>48~53쪽</b></small><h2>살아 있는 태양</h2><p>흑점을 따라 태양의 자전 주기를 재고, 개기일식으로 코로나를 드러내 보세요.</p><span>열기</span></div></a>
 <a href="distance.html" style="--x:50%;--y:20%;--m:27%"><img src="img/distance.jpg" alt=""><div><small>II 태양과 별의 관측 <b>54~57쪽</b>, III <b>82~84쪽</b></small><h2>별까지의 거리 재기</h2><p>지구를 움직여 별의 거리를 재고, 다른 은하까지 나아가 보세요.</p><span>열기</span></div></a>
 <a href="stars.html" style="--x:53%;--y:0%;--m:27%"><img src="img/stars.jpg" alt=""><div><small>II 태양과 별의 관측 <b>58~61쪽</b></small><h2>별자리</h2><p>오리온자리를 옆에서 보면 어떤 모양일까요? 별을 끌어 지구와의 거리도 바꿔 보세요.</p><span>열기</span></div></a>
 <a href="binary.html" style="--x:50%;--y:0%;--m:27%"><img src="img/binary.jpg" alt=""><div><small>II 태양과 별의 관측 <b>62~66쪽</b></small><h2>쌍성 관측소</h2><p>알골은 왜 잠깐씩 어두워질까요? 두 별을 움직여 별의 질량도 구해 보세요.</p><span>열기</span></div></a>
