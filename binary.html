@@ -63,6 +63,7 @@ dialog{margin:auto;max-width:640px;width:calc(100% - 32px);max-height:calc(100% 
 #play{left:var(--L);right:calc(var(--side) + var(--R) + 12px);bottom:calc(var(--B) + var(--barh) + 12px)}
 #lead{max-width:min(calc(100vw - var(--side) - 60px),600px)}.scope #lead{max-width:calc(100vw - var(--side) - var(--hole) - 80px)}
 #rotate{display:none;position:fixed;inset:0;z-index:20;background:#04060c;place-content:center;justify-items:center;text-align:center;padding:30px}#rotate svg{width:104px;height:104px;fill:none;stroke:var(--amber);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#rotate b{font-size:27px;margin-top:20px}#rotate p{color:#c9cedb;margin-top:8px;font-size:17px}
+#tipr{display:block;text-align:left;font-weight:400;color:var(--sun);grid-column:1/-1}
 /* 첫 화면으로 나가기: 시작 안내에서도 늘 보인다 */
 #exit{position:fixed;z-index:6;left:calc(var(--L) + 2px);top:calc(7px + env(safe-area-inset-top));height:44px;display:flex;align-items:center;gap:6px;padding:0 13px 0 10px;border-radius:22px;border:1px solid var(--line);background:rgba(190,210,255,.1);color:var(--text);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;touch-action:manipulation;-webkit-touch-callout:none}
 #exit:active{background:var(--amber);color:#1b1410}#exit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -76,7 +77,7 @@ header{padding-left:calc(var(--L) + 118px)}#exit{top:5px}#lead{text-shadow:0 0 3
 <header><nav role="tablist" id="tabs"></nav>
 <div class="tools"><button class="btn" id="real">실제 쌍성</button><button class="btn" id="help">도움말</button></div></header><p id="lead"></p>
 <div id="scope"><div id="hole"></div><p id="scopeText"></p></div>
-<div id="steps"><button class="btn" data-sub="algol">① 알골 관측</button><button class="btn" data-sub="ecl">② 두 별 바꾸기</button><button class="btn" data-sub="calc">① 질량 구하기</button><button class="btn" data-sub="ml">② 질량 광도 관계</button></div>
+<div id="steps"><button class="btn" data-sub="algol">① 알골 관측</button><button class="btn" data-sub="ecl">② 두 별 바꾸기</button><button class="btn" data-sub="cover">③ 별로 별 가리기</button><button class="btn" data-sub="spec">① 두 별의 흡수선</button><button class="btn" data-sub="curve">② 속도 곡선 만들기</button><button class="btn" data-sub="calc">① 질량 구하기</button><button class="btn" data-sub="ml">② 질량 광도 관계</button></div>
 <div id="play"><button class="btn" data-sp="0.4">느리게</button><button class="btn" data-sp="1">보통</button><button class="btn" data-sp="2.5">빠르게</button><button class="btn" id="view">지구에서 보기</button></div>
 <div id="dock"><section id="main"><h3 id="mt"></h3><canvas id="c1"></canvas></section><section id="side"><h3 id="st"></h3><canvas id="c2"></canvas></section><div id="panel"></div></div>
 <div id="bar"><div id="pars" role="group" aria-label="막대로 바꿀 값"></div><button class="nud" data-d="-1" aria-label="조금 줄이기">−</button><div id="ctls"></div><button class="nud" data-d="1" aria-label="조금 늘리기">+</button><button id="pp">일시정지</button></div>
@@ -86,7 +87,7 @@ header{padding-left:calc(var(--L) + 118px)}#exit{top:5px}#lead{text-shadow:0 0 3
 <dialog id="dlg"><h2>도움말</h2>
 <p>빈 곳을 끌면 시점이 돌고, 두 손가락을 벌리거나 휠을 굴리면 확대됩니다. 별과 노란 손잡이는 직접 끌 수 있고, 그래프를 좌우로 끌면 시간이 움직입니다.</p>
 <h3>실제와 다르게 그린 것</h3><ul><li>안시·분광 쌍성의 3D 화면은 별의 크기를 과장하고 거리를 줄여 그렸습니다. 두 궤도의 크기 비는 실제와 같습니다.</li><li>식쌍성의 3D 화면과 망원경 창은 별의 크기와 거리를 같은 비율로 그립니다. 다만 별이 너무 작으면 3D 화면에서만 보일 만큼 키웁니다.</li><li>스펙트럼의 흡수선 이동은 과장했지만, 속도에 비례하게 그렸습니다. 100 km/s로 움직여도 500 nm인 빛의 파장은 약 0.17 nm만 바뀝니다.</li><li>지구에 닿는 빛의 물결은 이해를 돕는 그림입니다.</li></ul>
-<h3>계산에 쓴 가정</h3><ul><li>'알골 관측'의 밤하늘은 히파르코스 위성 관측값(van Leeuwen, 2007)입니다. 알골의 크기와 궤도는 Baron 외(2012), 온도는 Zavala 외(2010)의 값이고, 밝기 변화는 이 값으로 계산했습니다. 별 B가 별 A의 빛에 데워지는 효과는 빼서, 부극소가 실제 관측(가시광선 약 5 %)보다 얕게(약 1 %) 나옵니다. 시간은 빠르게 흐르고, 어두워지는 모습은 알아보기 쉽게 조금 강조했습니다.</li><li>모든 궤도를 원으로 봅니다. 실제 시리우스와 알파 센타우리의 궤도는 길쭉한 타원입니다.</li><li>별은 완전한 공 모양이고 표면의 밝기가 고르다고 봅니다. 알골의 별 B처럼 가까운 쌍성은 실제로는 조금 찌그러져 있습니다.</li><li>밝기는 모든 파장의 빛을 합한 값입니다. 가시광선으로만 관측하면 깊이가 조금 달라집니다.</li><li>각거리가 1″보다 크면 구별된다고 봅니다. 시리우스 B처럼 매우 어두운 별은 밝은 별빛에 묻혀 실제로는 보기 어렵습니다.</li><li>안시·분광 쌍성에서 질량을 바꾸면 반지름과 온도는 그 질량의 주계열성 값으로 바뀝니다.</li><li>66쪽의 반지름 식은 별이 곧게 지나간다고 본 근사식이고 궤도면이 시선 방향과 나란할 때 맞습니다. 궤도면을 기울이면 실제 반지름과 차이가 커집니다.</li></ul>
+<h3>계산에 쓴 가정</h3><ul><li>'알골 관측'의 밤하늘은 히파르코스 위성 관측값(van Leeuwen, 2007)입니다. 알골의 크기와 궤도는 Baron 외(2012), 온도는 Zavala 외(2010)의 값이고, 밝기 변화는 이 값으로 계산했습니다. 별 B가 별 A의 빛에 데워지는 효과는 빼서, 부극소가 실제 관측(가시광선 약 5 %)보다 얕게(약 1 %) 나옵니다. 시간은 빠르게 흐르고, 어두워지는 모습은 알아보기 쉽게 조금 강조했습니다.</li><li>모든 궤도를 원으로 봅니다. 실제 시리우스와 알파 센타우리의 궤도는 길쭉한 타원입니다.</li><li>별은 완전한 공 모양이고 표면의 밝기가 고르다고 봅니다. 알골의 별 B처럼 가까운 쌍성은 실제로는 조금 찌그러져 있습니다.</li><li>밝기는 모든 파장의 빛을 합한 값입니다. 가시광선으로만 관측하면 깊이가 조금 달라집니다.</li><li>각거리가 1″보다 크면 구별된다고 봅니다. 시리우스 B처럼 매우 어두운 별은 밝은 별빛에 묻혀 실제로는 보기 어렵습니다.</li><li>안시·분광 쌍성에서 질량을 바꾸면 반지름과 온도는 그 질량의 주계열성 값으로 바뀝니다.</li><li>'별로 별 가리기'의 두 별은 가상의 별입니다. 두 별의 크기는 같은 비율로 그렸고, 앞의 별을 마음대로 옮길 수 있게 했습니다.</li><li>'속도 곡선 만들기'의 별도 가상의 별입니다. 짝별은 너무 어두워 흡수선이 보이지 않는다고 정했습니다. 붉은 수소선(656.28 nm) 둘레를 크게 확대했고, 실제로는 폭이 있는 흡수선의 가운데 자리만 나타냈습니다. 파장이 바뀌는 양은 실제 계산값입니다.</li><li>66쪽의 반지름 식은 별이 곧게 지나간다고 본 근사식이고 궤도면이 시선 방향과 나란할 때 맞습니다. 궤도면을 기울이면 실제 반지름과 차이가 커집니다.</li></ul>
 <div class="row foot"><button class="btn" id="dlgx">닫기</button><button class="btn" id="quality"></button></div></dialog>
 <dialog id="pre"><h2>실제 쌍성 불러오기</h2><div class="row" id="preBtns"></div><h3>어떤 방법으로 쌍성임을 알 수 있을까?</h3><dl id="cmp"></dl><div class="row foot"><button class="btn" id="prex">닫고 살펴보기</button></div></dialog>
 <script>/**
@@ -134,9 +135,18 @@ header{padding-left:calc(var(--L) + 118px)}#exit{top:5px}#lead{text-shadow:0 0 3
 
   // ── 분광 쌍성 ──  멀어질 때 (+)
   function spectro(s) {
-    const M = s.mA + s.mB, v = VK * Math.sqrt(M / s.a), c = s.tilt >= 90 ? 0 : Math.cos(rad(s.tilt)), vA = v * s.mB / M, vB = v * s.mA / M;
-    return { vA, vB, KA: vA * c, KB: vB * c, P: period(s.a, M), A: ph => vA * c * Math.sin(TAU * ph), B: ph => -vB * c * Math.sin(TAU * ph) };
+    const g = s.gam || 0, /* 쌍성 전체의 시선 속도 */ M = s.mA + s.mB, v = VK * Math.sqrt(M / s.a), c = s.tilt >= 90 ? 0 : Math.cos(rad(s.tilt)), vA = v * s.mB / M, vB = v * s.mA / M;
+    return { vA, vB, KA: vA * c, KB: vB * c, P: period(s.a, M), A: ph => g + vA * c * Math.sin(TAU * ph), B: ph => g - vB * c * Math.sin(TAU * ph) };
   }
+
+  // ── 가려 보기 ──  뒤의 별은 가운데, 앞의 별(f = 1 이면 B)은 (x, y) 에 있을 때. part: 뒤의 별이 가려진 비율, F: 남은 밝기
+  function cover(s, { x, y, f }) {
+    const R = [s.RA, s.RB], L = [s.RA ** 2 * s.TA ** 4, s.RB ** 2 * s.TB ** 4], b = f ? 0 : 1, area = overlapArea(Math.hypot(x, y), s.RA, s.RB), part = area / (Math.PI * R[b] ** 2);
+    return { area, part, most: area > .999 * Math.PI * Math.min(...R) ** 2, F: 1 - part * L[b] / (L[0] + L[1]) };
+  }
+
+  // ── 흡수선 재기 ──  붉은 수소선(nm)의 이동과 시선 속도
+  const HA = 656.28, CKMS = 299792.458, shift = v => HA * v / CKMS, speedOf = nm => nm / HA * CKMS;
 
   // ── 관측값으로 질량 구하기 ──  P(일), 공전 속도 vA·vB(km/s)
   function masses(Pd, vA, vB) { const P = Pd * DAY, k = KMS_AUYR * P / TAU, a1 = vA * k, a2 = vB * k, a = a1 + a2, sum = massSum(a, P); return { P, a1, a2, a, sum, mA: sum * a2 / a, mB: sum * a1 / a }; }
@@ -153,7 +163,7 @@ header{padding-left:calc(var(--L) + 118px)}#exit{top:5px}#lead{text-shadow:0 0 3
   const FIT = (() => { const N = DATA.length, mx = DATA.reduce((s, d) => s + d.x, 0) / N, my = DATA.reduce((s, d) => s + d.y, 0) / N, n = DATA.reduce((s, d) => s + (d.x - mx) * (d.y - my), 0) / DATA.reduce((s, d) => s + (d.x - mx) ** 2, 0), b = my - n * mx; return { n, b, rms: rms(n, b) }; })();
   const massFromL = (L, n, b) => Math.pow(10, (Math.log10(L) - b) / n);
 
-  root.PHY = { AU_RS, DAY, ms, lum, period, massSum, sky, visual, overlapArea, eclipse, spectro, masses, speedFrom, DATA, rms, FIT, massFromL };
+  root.PHY = { AU_RS, DAY, ms, lum, period, massSum, sky, visual, overlapArea, eclipse, spectro, cover, shift, speedOf, masses, speedFrom, DATA, rms, FIT, massFromL };
 })(typeof window === 'undefined' ? globalThis : window);
 </script><script>window.GLSL = (() => {
   const noise = `
@@ -267,12 +277,12 @@ const PRESETS = {
   baur: { name: '마차부자리 베타', mA: 2.39, mB: 2.33, RA: 2.77, RB: 2.63, TA: 9350, TB: 9200, a: .0822, tilt: 13.7, dist: 24.9 }
 };
 const MSS = (mA, mB, o) => { const x = P.ms(mA), y = P.ms(mB); return { mA, mB, RA: x.R, TA: x.T, RB: y.R, TB: y.T, ...o }; };
-const EX = { vis: () => MSS(1.1, .8, { a: 20, tilt: 55, dist: 4 }), ecl: () => ({ mA: 2.2, mB: 1, RA: 1.8, RB: 3.2, TA: 8500, TB: 6000, a: .07, tilt: 0, dist: 60 }), spec: () => MSS(2, 1, { a: .15, tilt: 0, dist: 60 }) };
+const EX = { vis: () => MSS(1.1, .8, { a: 20, tilt: 55, dist: 4 }), ecl: () => ({ mA: 2.2, mB: 1, RA: 1.8, RB: 3.2, TA: 8500, TB: 6000, a: .07, tilt: 0, dist: 60 }), spec: () => MSS(2, 1, { a: .15, tilt: 0, dist: 60, gam: 0 }), cover: () => ({ mA: 2.2, mB: 1, RA: 1.8, RB: 3.2, TA: 8500, TB: 6000 }) };
 // 페르세우스자리 둘레의 실제 별: 알골을 원점으로 한 x, y(×1000), 등급(×10), 색지수(×10)
 const SKY = '425,540,57,4;651,214,62,0;848,-76,59,7;406,554,60,3;642,202,62,2;732,67,62,6;415,535,58,-1;447,482,61,7;378,584,56,0;796,-46,62,8;786,-49,20,0;431,489,24,4;574,259,51,4;618,164,58,3;705,20,62,0;870,-251,49,16;838,-205,63,0;579,203,61,1;385,517,59,9;629,114,46,1;530,278,58,-1;491,337,61,-2;645,77,45,1;702,-22,59,0;568,202,61,-1;700,-37,59,-1;676,1,59,16;620,93,53,4;465,335,56,-1;364,509,54,0;452,352,57,-1;814,-327,50,16;832,-362,62,16;527,194,52,0;665,-77,53,3;370,466,60,0;302,588,62,-1;619,-7,60,11;435,336,58,12;419,366,47,-1;756,-278,55,11;335,517,42,1;411,370,61,10;410,352,51,-1;352,463,59,3;495,181,53,16;792,-403,58,-1;593,-13,43,-1;410,346,36,-2;575,17,56,9;628,-100,45,9;444,262,56,16;609,-71,34,13;706,-267,60,9;701,-263,55,12;376,388,24,12;523,84,55,9;658,-198,61,3;285,565,60,10;424,278,48,-1;352,425,62,0;449,214,50,2;439,228,56,-1;435,234,45,-1;375,357,54,0;458,172,60,-1;727,-408,54,16;765,-496,57,10;679,-314,62,3;632,-214,42,11;400,276,49,-1;696,-376,52,5;343,398,36,6;476,99,45,-1;587,-148,56,4;443,168,61,0;285,517,55,5;304,469,61,19;387,282,62,0;306,454,49,5;491,29,62,11;641,-331,58,0;598,-237,56,10;319,411,50,12;588,-218,62,15;562,-166,61,1;313,413,48,10;301,442,21,0;469,43,39,1;304,435,55,-1;588,-244,46,9;411,172,63,10;539,-134,56,11;498,-41,62,10;251,549,60,0;411,149,57,0;495,-87,55,0;425,86,60,2;282,440,60,5;343,281,61,14;277,448,60,6;503,-129,63,4;621,-439,57,4;561,-294,53,0;561,-294,55,0;631,-488,63,10;555,-312,56,1;389,125,51,1;315,320,53,7;291,381,58,0;363,181,42,0;439,-26,22,16;554,-337,57,7;585,-426,62,15;394,89,58,6;507,-218,59,15;209,586,53,0;306,320,44,2;461,-104,52,3;419,11,58,-1;242,491,55,-1;535,-309,48,10;468,-130,47,11;235,507,56,-1;365,144,62,17;497,-239,48,10;559,-419,59,-1;428,-79,62,12;353,131,62,16;270,361,63,16;452,-192,48,0;262,367,51,7;436,-166,54,14;332,136,50,11;478,-332,61,17;372,-4,57,3;448,-272,63,4;236,399,27,2;186,557,49,10;473,-362,54,4;330,95,61,5;470,-361,57,11;315,128,49,4;460,-382,61,2;298,154,54,10;190,511,62,1;163,599,59,5;471,-450,38,10;229,356,58,14;223,372,48,10;334,-23,59,-1;434,-383,60,15;453,-468,62,0;435,-406,60,3;305,49,42,5;462,-528,56,3;266,175,38,13;219,345,57,14;282,99,52,9;422,-431,61,11;295,31,49,-1;283,78,57,2;364,-240,63,5;341,-160,61,10;282,65,51,6;315,-65,56,-1;157,542,56,0;386,-351,54,8;142,599,52,0;194,390,58,0;239,207,40,-1;206,331,62,1;207,323,63,1;168,451,58,8;376,-424,59,0;278,-22,61,10;301,-117,59,6;235,152,61,2;341,-315,60,7;394,-560,60,3;213,223,61,4;197,281,55,-2;215,202,57,-1;296,-177,35,5;251,23,56,13;339,-377,39,0;155,443,33,-2;327,-347,27,2;309,-292,59,12;255,-40,60,16;129,547,50,-1;254,-40,59,11;327,-410,53,9;284,-213,59,16;300,-293,49,3;154,401,60,0;202,169,59,10;342,-534,62,2;303,-345,61,10;140,459,53,0;109,593,45,2;173,262,50,-1;320,-508,60,16;132,463,60,0;243,-115,55,0;134,452,57,3;266,-251,58,5;209,44,22,14;265,-316,51,1;253,-257,60,0;260,-301,22,12;208,-37,48,1;143,331,58,6;242,-254,51,3;213,-89,31,1;258,-381,57,16;196,-18,61,-1;234,-255,62,14;216,-152,63,1;216,-175,51,8;234,-290,61,14;242,-348,53,5;261,-472,58,16;173,72,50,15;153,193,55,9;161,129,61,4;103,491,62,6;218,-274,57,5;215,-260,59,4;194,-121,53,0;187,-106,50,6;187,-113,40,0;122,317,59,12;123,309,62,10;222,-376,56,0;194,-208,53,0;149,108,63,2;146,124,53,0;142,122,61,-1;134,173,55,-1;116,276,53,4;149,17,59,3;125,169,54,10;217,-581,55,-1;121,173,49,15;165,-241,63,15;154,-154,57,11;114,177,63,4;155,-193,54,3;152,-188,60,6;73,504,45,2;164,-309,62,2;155,-276,60,4;166,-381,62,2;128,-78,53,15;128,-107,60,11;166,-482,61,6;113,-59,59,14;117,-105,55,17;154,-541,58,5;119,-160,62,11;107,-34,60,5;60,466,59,16;103,-52,63,5;102,-46,63,0;126,-341,55,2;110,-244,53,1;87,-10,50,6;114,-380,57,0;67,226,60,11;65,255,57,-1;98,-233,46,-1;75,61,56,9;69,148,42,5;111,-478,58,0;43,509,60,1;117,-596,43,3;113,-542,52,2;79,-205,47,11;88,-416,60,12;80,-281,59,0;86,-433,52,-1;73,-242,36,-1;60,-45,43,3;44,268,39,17;78,-484,55,-1;60,-102,47,16;49,104,60,9;29,531,61,7;50,-45,54,4;38,210,41,8;55,-416,54,15;27,376,57,4;24,433,62,20;53,-423,57,5;35,109,62,13;41,-158,51,0;35,-40,62,14;44,-369,59,4;32,-22,47,1;33,-101,51,12;39,-356,47,0;28,2,60,14;25,110,56,9;27,-49,61,-1;37,-579,60,16;20,202,53,0;25,-258,60,1;9,223,31,7;10,-37,33,15;9,-6,62,10;11,-281,54,0;7,282,49,10;6,270,63,10;9,-527,58,11;2,427,59,0;3,-426,61,-1;-3,152,42,6;-4,68,40,10;-6,-210,58,1;-9,-250,62,13;-12,-556,60,-1;-10,-23,48,11;-15,-530,63,10;-15,-388,45,10;-13,25,61,-1;-16,-244,57,-1;-15,127,61,10;-29,-362,49,0;-22,27,62,11;-27,-183,56,0;-19,291,59,6;-24,77,62,17;-22,176,52,11;-31,-154,61,10;-32,-29,60,1;-30,54,55,-1;-30,164,51,-1;-38,-118,50,15;-31,161,50,-1;-47,-247,61,9;-23,460,47,-1;-47,-210,46,16;-57,-360,53,-1;-42,42,50,1;-40,143,60,5;-56,-236,57,11;-63,-367,52,12;-43,146,53,-1;-77,-538,62,12;-67,-290,57,12;-46,158,19,5;-71,-366,61,0;-60,-129,58,0;-34,439,52,20;-51,145,61,-1;-93,-536,63,0;-57,144,50,-1;-74,-124,57,0;-86,-326,62,10;-59,159,56,-1;-48,346,43,4;-61,153,46,-1;-64,107,63,1;-52,326,47,5;-56,261,51,0;-52,335,62,1;-110,-567,51,0;-66,126,45,14;-66,128,58,0;-110,-531,43,11;-71,127,54,-1;-74,92,54,4;-88,-93,59,-1;-85,-15,58,1;-66,253,60,1;-109,-293,60,1;-83,131,43,-1;-75,291,63,-1;-134,-275,61,1;-114,-54,55,-1;-72,415,51,17;-151,-385,57,0;-125,-117,50,0;-80,350,58,17;-103,126,30,-1;-158,-385,63,10;-105,139,62,16;-135,-147,39,0;-158,-360,61,0;-128,-73,56,1;-111,96,62,3;-153,-294,55,0;-154,-297,37,-1;-153,-284,56,-1;-119,35,39,4;-154,-291,43,-1;-157,-292,39,-1;-157,-289,58,0;-116,90,56,-1;-71,499,59,3;-80,418,49,7;-160,-300,42,-1;-165,-297,28,-1;-100,275,61,0;-199,-569,50,-1;-113,180,62,0;-170,-310,54,-1;-129,61,60,3;-172,-297,36,-1;-172,-296,50,-1;-68,582,54,1;-82,465,44,19;-153,-130,52,1;-88,419,59,2;-175,-304,62,0;-179,-332,61,0;-130,79,58,8;-173,-268,53,2;-68,593,46,1;-209,-525,63,-1;-78,530,63,-1;-159,-107,58,0;-167,-164,63,2;-206,-431,60,4;-133,145,59,10;-110,316,59,2;-174,-150,29,3;-141,132,54,-1;-175,-92,55,-1;-136,183,54,4;-209,-325,57,3;-208,-311,61,0;-110,378,51,14;-105,417,49,-1;-167,-5,28,-2;-182,-79,40,0;-258,-535,34,-1;-239,-410,60,3;-273,-593,57,0;-237,-290,56,8;-133,344,51,5;-245,-330,45,11;-248,-331,60,6;-104,539,60,15;-166,182,43,0;-235,-223,51,-1;-116,472,62,1;-232,-197,53,4;-283,-473,61,4;-276,-425,60,15;-210,-39,62,9;-210,-34,56,5;-180,136,40,0;-297,-511,60,1;-273,-378,57,11;-256,-242,55,4;-233,-111,59,14;-298,-425,63,11;-280,-319,62,2;-334,-585,63,0;-341,-589,52,-1;-224,13,48,10;-196,153,43,9;-164,318,62,6;-183,247,52,1;-152,403,57,-1;-168,326,59,11;-307,-354,50,3;-229,44,62,-1;-199,188,46,0;-308,-333,57,3;-203,185,55,2;-315,-341,55,-1;-313,-329,53,-1;-341,-457,38,10;-349,-493,57,3;-274,-135,63,17;-203,201,55,0;-237,40,61,10;-293,-220,51,11;-265,-88,51,9;-330,-390,62,4;-347,-469,53,2;-146,472,54,8;-355,-496,63,5;-224,123,48,0;-167,385,55,15;-185,304,60,1;-360,-491,58,3;-330,-346,59,17;-310,-251,54,0;-347,-414,39,10;-175,364,62,1;-353,-430,57,3;-334,-342,60,0;-246,53,62,0;-354,-416,49,2;-282,-93,57,-1;-283,-96,58,4;-350,-381,61,4;-337,-315,43,1;-337,-317,53,3;-358,-405,43,0;-300,-140,55,10;-339,-304,44,3;-374,-454,46,3;-380,-474,49,10;-342,-300,55,-1;-404,-556,59,0;-352,-327,58,3;-389,-473,60,3;-381,-437,51,11;-383,-446,40,10;-367,-376,37,10;-384,-448,35,2;-400,-511,51,2;-393,-452,56,3;-392,-439,48,2;-406,-495,55,3;-313,-118,62,0;-395,-450,55,3;-283,17,63,0;-401,-446,61,3;-223,264,58,1;-276,72,62,4;-397,-398,63,1;-450,-597,62,11;-417,-468,47,3;-346,-180,59,0;-455,-578,43,2;-418,-429,10,15;-182,466,59,0;-383,-286,61,4;-296,44,44,12;-432,-439,59,3;-454,-519,43,1;-405,-339,59,0;-438,-443,51,1;-438,-440,47,1;-386,-247,63,2;-249,256,52,11;-247,263,54,3;-466,-526,54,-1;-376,-181,57,0;-277,172,57,0;-328,-5,61,6;-411,-290,42,-1;-306,86,53,0;-409,-266,63,5;-274,204,59,0;-324,42,61,0;-498,-549,55,3;-503,-535,54,2;-457,-374,62,12;-336,36,62,9;-250,331,53,2;-394,-121,57,11;-388,-100,59,3;-493,-434,62,16;-363,-11,50,14;-304,189,58,10;-482,-368,52,2;-549,-575,61,1;-220,464,55,16;-521,-470,47,18;-377,-22,49,14;-430,-184,61,4;-344,83,57,1;-205,523,43,0;-556,-536,52,1;-343,111,61,0;-567,-569,47,1;-278,311,55,0;-533,-449,58,-1;-295,269,58,1;-395,-28,62,4;-548,-485,42,12;-416,-81,28,15;-293,286,44,0;-525,-400,57,13;-479,-256,60,11;-473,-234,58,0;-554,-458,61,2;-395,7,50,0;-303,278,62,15;-390,35,60,4;-257,427,61,4;-368,115,31,5;-387,67,39,12;-522,-299,47,2;-388,74,62,2;-265,417,42,9;-579,-434,47,-1;-282,392,52,-1;-282,393,62,11;-267,434,61,14;-401,75,31,-1;-333,258,51,3;-567,-358,50,7;-652,-579,63,6;-555,-319,53,1;-545,-292,59,2;-526,-239,55,0;-659,-568,55,2;-606,-425,49,3;-506,-163,60,3;-506,-163,60,7;-442,9,61,7;-377,181,58,5;-613,-413,53,15;-277,455,62,0;-446,35,49,2;-345,297,62,1;-496,-68,51,2;-579,-272,63,1;-686,-524,55,0;-488,-37,61,2;-403,172,2,8;-503,-52,47,13;-432,118,55,15;-500,-44,61,0;-503,-44,53,-2;-456,71,48,6;-618,-313,62,10;-601,-271,51,9;-321,393,61,0;-506,-38,51,3;-452,90,55,1;-287,479,57,17;-547,-119,57,1;-453,105,52,-1;-462,93,56,1;-336,388,52,0;-676,-386,61,1;-674,-369,51,5;-549,-85,60,0;-498,31,52,14;-691,-383,62,-1;-579,-131,16,-1;-532,-21,60,1;-569,-99,58,2;-684,-353,54,-1;-713,-416,62,1;-647,-264,48,-1;-534,-18,52,14;-710,-401,55,0;-697,-368,59,16;-625,-195,55,0;-305,500,55,17;-732,-410,60,1;-489,113,62,11;-707,-332,43,21;-724,-368,55,0;-577,-53,48,3;-716,-332,57,0;-695,-288,62,0;-767,-432,56,-1;-668,-209,53,-1;-455,232,62,3;-397,351,58,17;-523,100,62,10;-754,-362,56,2;-648,-148,58,-1;-310,531,62,0;-711,-268,29,-1;-620,-76,54,4;-636,-99,60,1;-672,-165,51,-2;-621,-56,61,0;-616,-45,62,21;-787,-369,48,-1;-305,568,58,12;-395,400,62,10;-720,-215,62,-1;-467,286,55,0;-409,398,60,2;-832,-379,60,-1;-853,-412,58,1;-811,-332,55,3;-777,-258,60,-1;-737,-177,50,10;-349,523,62,1;-582,104,47,9;-708,-104,58,10;-609,73,48,16;-592,108,41,11;-396,458,61,0;-815,-275,61,5;-651,14,61,16;-725,-107,46,0;-822,-262,45,6;-436,405,50,1;-832,-273,59,-1;-393,480,52,0;-687,-24,59,1;-786,-170,61,3;-770,-132,48,-1;-510,313,61,12;-464,389,39,10;-563,226,19,1;-647,89,26,-1;-554,244,43,17;-537,281,57,0;-767,-93,61,2;-725,-24,62,1;-528,300,61,14;-521,319,60,0;-599,198,62,10;-888,-260,51,-1;-885,-249,47,2;-842,-178,43,8;-605,203,60,4;-717,34,62,-1;-698,69,62,6;-772,-44,61,17;-663,126,54,3;-891,-191,61,16;-879,-170,58,2;-440,491,55,11;-871,-138,60,11;-564,317,58,1;-762,31,59,16;-542,364,62,11;-921,-173,33,16;-821,-24,45,10;-442,521,55,13;-908,-138,62,9;-429,552,50,18;-464,512,45,0;-540,421,54,4;-466,523,61,2;-603,358,50,19;-517,480,56,2;-490,517,53,15;-881,28,59,8;-656,326,60,14;-504,522,60,9;-873,77,59,2;-802,200,53,28;-541,516,59,0;-475,594,61,9;-797,223,59,14;-790,233,53,-1;-753,279,50,12;-739,325,52,15;-526,580,49,1;-769,320,54,6;-562,545,55,10;-691,410,54,11;-588,525,56,0;-816,301,51,13;-876,258,62,4;-931,202,62,15;-543,598,55,7;-801,352,62,3;-766,396,58,-1;-761,404,61,11;-584,579,62,15;-570,593,45,9;-791,380,49,0;-923,263,62,12;-690,529,62,1;-741,534,55,16;-829,477,57,6;-742,559,61,13;-797,522,51,1;797,531,51,18;815,513,53,-1;761,508,48,11;701,541,63,11;815,438,54,14;762,484,58,4;855,382,60,4;741,470,46,3;607,590,57,10;662,517,57,6;729,447,49,17;850,325,61,2;728,435,56,10;837,325,59,15;901,253,59,5;790,316,58,0;539,566,48,-1;843,231,62,10;831,239,54,10;949,83,51,14;799,247,56,1;908,123,58,10;833,207,63,16;722,311,58,-1;693,346,40,10;737,290,43,-1;629,409,53,-1;712,302,41,-1;922,15,51,9;660,323,51,11;510,506,57,16;493,527,50,11;649,326,60,-1;441,584,56,7;896,-10,60,2;783,136,60,8;489,491,47,12;613,315,62,12;487,487,61,2;666,230,61,7;504,454,57,5;904,-107,47,16;498,451,49,-1;771,62,59,5'.split(';').map(s => s.split(',').map(Number));
 const FIG = [[44,268],[9,223],[-46,158],[-103,126],[-167,-5],[-182,-79],[-174,-150]], FIG2 = [[-46,158],[-4,68],[0,0],[10,-37]], DAYS = 9, T0 = 1.2; // T0: 첫 번째로 가장 어두운 날
-const S = { obs: .2, marks: [], esub: 'algol', tab: 'vis', sub: 'calc', sys: { vis: EX.vis(), ecl: EX.ecl(), spec: EX.spec() }, Pd: 18, vA: 20, vB: 60, n: 2.4, b: .6, lobs: 100, preset: null, ph: .12, play: true, speed: 1, earthView: false, quiz: { ecl: null, spec: null }, done: {}, ans: {} };
-const Y = () => S.sys[S.tab] || S.sys.spec, BIN = () => S.tab === 'vis' || S.tab === 'ecl' || S.tab === 'spec';
+const S = { obs: .2, marks: [], esub: 'algol', ssub: 'spec', cov: { x: 5.2, y: .9, f: 1 }, seen: {}, cur: { t: 1, x: 0, pts: [], show: false, msg: '' }, tab: 'vis', sub: 'calc', sys: { vis: EX.vis(), ecl: EX.ecl(), spec: EX.spec(), cover: EX.cover() }, Pd: 18, vA: 20, vB: 60, n: 2.4, b: .6, lobs: 100, preset: null, ph: .12, play: true, speed: 1, earthView: false, quiz: { ecl: null, spec: null }, done: {}, ans: {} };
+const Y = () => S.sys[S.tab] || S.sys.spec, SYS = () => !!S.sys[S.tab], SUBS = { algol: 'ecl', ecl: 'ecl', cover: 'ecl', spec: 'spec', curve: 'spec', calc: 'mass', ml: 'mass' }, BIN = () => S.tab === 'vis' || S.tab === 'ecl' || S.tab === 'spec';
 
 // ───────── 3D 준비 ─────────
 const cv = $('#gl'); let R;
@@ -343,16 +353,23 @@ function derive() {
     D = { s, M, d, dA: d * s.mB / M, dB: d * s.mA / M, v: P.visual(s), e, sp, P: sp.P };
     const u = d / (s.a * P.AU_RS), sr = R => S.tab === 'ecl' ? Math.max(.09, R * u) : clamp(.42 * Math.pow(R, .42), .11, 1.05); D.rA = sr(s.RA); D.rB = sr(s.RB); }
   else if (S.tab === 'algol') D = AL;
+  else if (S.tab === 'cover') { const s = Y(), R = Math.max(s.RA, s.RB); D = { s, c: P.cover(s, S.cov), L: reach(), k: Math.min(6.4 / (reach() + R), 4.4 / (R + 1.9)) }; if (D.c.most) S.seen[S.cov.f] = D.c.F; }
+  else if (S.tab === 'curve') D = CU;
   else if (S.sub === 'calc') { const q = P.masses(S.Pd, S.vA, S.vB), d = gd(q.a); D = { q, d, dA: d * q.a1 / q.a, dB: d * q.a2 / q.a }; const st = m => P.ms(clamp(m, .08, 28)); D.sA = st(q.mA); D.sB = st(q.mB); D.rA = clamp(.42 * Math.pow(D.sA.R, .42), .15, 1.05); D.rB = clamp(.42 * Math.pow(D.sB.R, .42), .15, 1.05); }
   else D = { rms: P.rms(S.n, S.b), M: P.massFromL(S.lobs, S.n, S.b) };
   dirty = false;
 }
 const AL = { e: P.eclipse(PRESETS.algol) }; AL.P = AL.e.P * YD; const alPh = t => { const p = .5 + (t - T0) / AL.P; return p - Math.round(p); }, alF = t => AL.e.flux(alPh(t));
+const reach = () => S.sys.cover.RA + S.sys.cover.RB + 1; // 가리기: 앞의 별을 옮길 수 있는 범위(태양 반지름)
 const gd = a => 1 + 8 * Math.pow(a / 1.7, .3);   // 질량 화면에서 두 별 사이 거리(AU) → 화면 거리
+// 속도 곡선 만들기: 짝이 보이지 않는 가상의 별(주기 12일, 50 km/s 와 75 km/s)
+const SPAN = 24, NEED = 6, XM = .195, CU = (() => { const q = P.masses(12, 50, 75), d = gd(q.a), st = m => P.ms(m); return { q, d, dA: d * q.a1 / q.a, dB: d * q.a2 / q.a, sA: st(q.mA), sB: st(q.mB), rA: .5, rB: .4 }; })();
+const cuPh = t => t / 12 + .6, cuV = t => 50 * Math.sin(TAU * cuPh(t)), cuWide = () => { const p = S.cur.pts; return p.length >= NEED && p[p.length - 1][0] - p[0][0] >= 9; };
 const noise = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453, y = Math.sin(i * 269.5 + 3.1) * 24634.6345; return Math.sqrt(-2 * Math.log(1 - (x - Math.floor(x)) * .9999)) * Math.cos(TAU * (y - Math.floor(y))); };
 
 // ───────── 표시 형식 ─────────
 const f = (x, n = 3) => { const a = Math.abs(x); if (!a) return '0'; if (a >= 1000) return Math.round(x).toLocaleString('ko'); const d = clamp(n - 1 - Math.floor(Math.log10(a)), 0, 7); return String(+x.toFixed(d)); };
+const sg = (x, d) => Math.abs(x) < .5 * 10 ** -d ? '0' : (x > 0 ? '+' : '−') + Math.abs(x).toFixed(d);
 const fTime = yr => { const d = yr * YD; return d < 2 ? f(d * 24) + ' 시간' : d < 800 ? f(d) + ' 일' : f(yr) + ' 년'; };
 const fPct = x => f(x * 100, 2) + ' %', fM = m => f(m) + ' × 태양', fA = a => a < .02 ? f(a * 14959.787) + ' 만 km' : f(a) + ' AU';
 
@@ -368,16 +385,21 @@ const CTL = {
   dist: { l: '지구에서 쌍성까지의 거리', ...near2(logS(1.3, 100), 3), out: () => f(Y().dist) + ' pc', sub: () => `연주시차 ${f(D.v.par)}″` },
   obs: { l: '관측한 날', to: v => v / DAYS, from: u => Math.round(u * DAYS * 100) / 100, out: () => S.obs.toFixed(2) + '일째', sub: () => '' },
   Pd: { l: '공전 주기', ...near2(logS(2, 60), 3), out: () => f(S.Pd) + ' 일', sub: () => '속도 곡선이 한 번 되풀이되는 시간' }, vA: { l: '별 A의 공전 속도', ...linS(5, 150, 1), out: () => f(S.vA) + ' km/s', sub: () => '' }, vB: { l: '별 B의 공전 속도', ...linS(5, 150, 1), out: () => f(S.vB) + ' km/s', sub: () => '' },
+  gam: { l: '쌍성 전체의 속도', ...linS(-100, 100, 1), out: () => sg(Y().gam || 0, 0) + ' km/s', sub: () => '쌍성 전체가 다가오면 −, 멀어지면 +' },
+  day: { l: '관측한 날', ...linS(0, SPAN, .1), get: () => S.cur.t, set: v => { S.cur.t = v; }, out: () => S.cur.t.toFixed(1) + '일째', sub: () => '날짜를 옮기면 흡수선이 움직입니다' },
+  line: { l: '측정선의 자리', ...linS(-XM, XM, .001), get: () => S.cur.x, set: v => { S.cur.x = v; }, out: () => sg(S.cur.x, 3) + ' nm', sub: () => '측정선을 흡수선 한가운데에 맞추세요' },
   n: { l: '직선의 기울기', ...linS(2, 5, .01), out: () => f(S.n), sub: () => `광도가 질량의 ${f(S.n)}제곱에 비례한다는 뜻` }, b: { l: '직선의 높이', ...linS(-1, 1, .01), out: () => f(Math.pow(10, S.b)) + ' × 태양', sub: () => '태양과 질량이 같은 별의 광도' },
   lobs: { l: '관측한 주계열성의 광도', ...near2(logS(.01, 1e4), 2), out: () => f(S.lobs) + ' × 태양', sub: () => '초록 선을 따라가면 질량을 읽을 수 있습니다' }
 };
-const SETS = { algol: ['obs'], vis: ['a', 'dist', 'mA', 'mB'], ecl: ['TA', 'TB', 'RA', 'RB'], spec: ['mA', 'mB', 'a'], calc: ['Pd', 'vA', 'vB'], ml: ['n', 'b', 'lobs'] };
+const SETS = { algol: ['obs'], vis: ['a', 'dist', 'mA', 'mB'], ecl: ['TA', 'TB', 'RA', 'RB'], spec: ['mA', 'mB', 'a', 'gam'], cover: ['TA', 'TB', 'RA', 'RB'], curve: ['day', 'line'], calc: ['Pd', 'vA', 'vB'], ml: ['n', 'b', 'lobs'] };
 const KEY = () => S.tab === 'mass' ? S.sub : S.tab;
 const LEAD = {
   algol: '페르세우스자리의 별 알골은 점 하나로 보이지만 이따금 뚜렷하게 어두워집니다. 그래프나 밤하늘을 좌우로 끌며 언제 어두워지는지 찾아보세요.',
   vis: '두 별을 망원경으로 직접 구별할 수 있는 쌍성입니다. 쌍성까지의 거리를 바꾸며 둘로 보이는지 살펴보세요.',
   ecl: '두 별이 서로를 가려 밝기가 변하는 쌍성입니다. 어느 별이 가려질 때 더 어두워지는지 살펴보세요.',
   spec: '한 점으로 보여도 흡수선이 갈라졌다가 합쳐지면 쌍성입니다. 별을 끌어 돌리며 언제 갈라지는지 살펴보세요.',
+  cover: '앞에 있는 별을 끌어 뒤의 별을 가려 보세요. 가려진 넓이와 밝기는 어떻게 달라질까요? 앞뒤 순서도 바꿔 보세요.',
+  curve: '별빛에는 별 하나의 흡수선만 보입니다. 노란 측정선을 흡수선에 맞추고 점을 찍으세요. 날짜를 옮겨 되풀이하면 무엇이 드러날까요?',
   calc: '분광 쌍성의 공전 주기와 두 별의 속도로 질량을 구합니다. 별을 안팎으로 끌어 보세요. 처음 값은 교과서 64쪽 자료입니다.',
   ml: '쌍성으로 질량을 알아낸 주계열성 40개입니다(교과서 65쪽). 노란 손잡이를 끌어 별들을 가장 잘 지나는 직선을 찾아보세요.'
 };
@@ -392,7 +414,12 @@ const MIS = {
     { id: 'v3', t: '두 별 사이의 거리가 20 AU, 공전 주기가 50년이면 질량의 합은 태양의 몇 배일까요?', q: ['0.4배', '3.2배', '20배'], c: 1, a: "20³ ÷ 50² = 3.2입니다. 위의 '실제 쌍성'에서 '시리우스'를 불러오면 거의 같은 값을 볼 수 있습니다." }],
   ecl: [{ id: 'e1', t: '주극소와 부극소의 깊이를 똑같이 만들어 보세요.', ok: () => D.e.hits && D.e.same && D.e.dA > .02, a: '두 별의 표면 온도가 같으면 깊이도 같습니다. 가려지는 넓이가 서로 같기 때문에, 깊이의 차이는 표면 온도가 정합니다.' },
     { id: 'e2', t: '별 A는 작지만 뜨겁고 별 B는 크지만 차갑습니다. 주극소일 때 가려지는 별은?', q: ['뜨거운 별 A', '큰 별 B'], c: 0, a: '같은 넓이가 가려져도 뜨거운 별의 표면이 훨씬 밝으므로 더 많이 어두워집니다. 크기는 상관이 없습니다.' },
-    { id: 'e3', quiz: 'ecl', t: '수수께끼 쌍성: 노란 곡선이 주황 점에 겹치도록 별 B의 반지름을 맞춰 보세요.', a: () => `찾았습니다. 별 B의 반지름은 태양의 약 ${f(S.quiz.ecl.v, 2)}배입니다. 어두워지는 시간과 깊이가 크기를 알려 줍니다.` }],
+    { id: 'e3', quiz: 'ecl', t: '수수께끼 쌍성: 노란 곡선이 주황 점에 겹치도록 별 B의 반지름을 맞춰 보세요.', a: () => `찾았습니다. 별 B의 반지름은 태양의 약 ${f(S.quiz.ecl.v, 2)}배입니다. 어두워지는 시간과 깊이가 크기를 알려 줍니다.` },
+    { id: 'e4', t: '노란 손잡이로 궤도면을 기울여 식현상이 사라지게 해 보세요. 몇 도부터 사라지나요?', ok: () => !D.e.hits && !drag, a: () => `지금 두 별은 약 ${f(Math.asin((D.s.RA + D.s.RB) / D.e.a) * 180 / Math.PI, 2)}°부터 서로 비껴갑니다. 두 별이 크거나 가까울수록 더 많이 기울여도 식현상이 보입니다.` }],
+  cover: [{ id: 'k1', t: '별 B를 끌어 별 A를 모두 가려 보세요. 다 가린 뒤에 조금 더 움직이면 밝기가 또 변하나요?', ok: () => S.cov.f === 1 && D.c.part > .999 && !drag, a: '별 A가 모두 가려져 있는 동안에는 별 B가 움직여도 밝기가 변하지 않습니다. 그래서 밝기 곡선의 바닥이 평평합니다.' },
+    { id: 'k2', t: '앞뒤 순서를 바꿔, 별 A를 가장 많이 가렸을 때와 별 B를 가장 많이 가렸을 때의 밝기를 비교해 보세요.', ok: () => S.seen[0] && S.seen[1] && Math.abs(S.seen[0] - S.seen[1]) > .02 && !drag, a: () => `가려진 넓이는 같은데 밝기는 ${Math.round(S.seen[1] * 100)} %와 ${Math.round(S.seen[0] * 100)} %로 다릅니다. 같은 넓이에서도 표면 온도가 높은 별이 빛을 더 많이 내기 때문입니다.` }],
+  curve: [{ id: 'u1', t: '날짜를 옮겨 가며 점을 6개 이상 찍고, 곡선을 확인해 보세요.', ok: () => S.cur.show, a: '별이 멀어졌다 다가오기를 되풀이합니다. 흡수선이 하나만 보여도, 함께 도는 짝별이 있을 가능성이 큽니다. 다만 부풀었다 줄어드는 맥동 변광성도 흡수선이 되풀이해 움직이므로, 그런 별이 아닌지도 확인해야 합니다.' },
+    { id: 'u2', t: '내가 만든 곡선을 보고 고르세요. 이 별의 공전 주기는 며칠일까요?', q: ['6일', '12일', '24일'], c: 1, a: '속도가 같은 모습으로 되풀이되는 간격이 공전 주기입니다. 가장 빨리 멀어진 때부터 다시 그렇게 될 때까지 12일입니다.' }],
   spec: [{ id: 's1', t: '궤도면을 기울여 흡수선이 전혀 갈라지지 않게 만들어 보세요.', ok: () => D.sp.KA === 0, a: '궤도면이 시선 방향에 수직이면 두 별이 지구 쪽으로 다가오거나 멀어지지 않습니다.' },
     { id: 's2', t: '두 흡수선이 하나로 합쳐지는 때는 언제일까요?', q: ['두 별이 시선 방향에 나란히 움직일 때', '두 별이 시선 방향에 수직으로 움직일 때'], c: 1, a: '지구 쪽으로 다가오거나 멀어지는 속도가 둘 다 0이 되는 때입니다. 궤도면이 시선 방향과 나란하면 두 별이 앞뒤로 늘어선 순간입니다.' },
     { id: 's3', quiz: 'spec', t: '수수께끼 쌍성: 두 곡선이 점들에 겹치도록 별 A와 별 B의 질량을 맞춰 보세요.', a: () => `찾았습니다. 별 A는 태양의 약 ${f(S.quiz.spec.mA, 2)}배, 별 B는 약 ${f(S.quiz.spec.mB, 2)}배입니다. 상대 별이 무거울수록 빨리 움직입니다.` }],
@@ -409,13 +436,15 @@ function showPar(k) { PAR[KEYOF()] = k; document.querySelectorAll('[data-par]').
 function showSeg(m) { $('#panel').classList.toggle('m', m); document.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.seg === 'm') === m)); }
 function buildPanel() {
   const t = KEY(), p = $('#panel'); let h = '<div class="a1">';
-  const SHORT = { mA: '별 A 질량', mB: '별 B 질량', RA: '별 A 반지름', RB: '별 B 반지름', TA: '별 A 온도', TB: '별 B 온도', a: '별 사이 거리', dist: '지구까지 거리', vA: '별 A 속도', vB: '별 B 속도', lobs: '관측한 광도', n: '기울기', b: '높이' }; // 아래 줄에 쓰는 짧은 이름
+  const SHORT = { mA: '별 A 질량', mB: '별 B 질량', RA: '별 A 반지름', RB: '별 B 반지름', TA: '별 A 온도', TB: '별 B 온도', a: '별 사이 거리', dist: '지구까지 거리', vA: '별 A 속도', vB: '별 B 속도', gam: '전체의 속도', line: '측정선', lobs: '관측한 광도', n: '기울기', b: '높이' }; // 아래 줄에 쓰는 짧은 이름
   $('#pars').innerHTML = SETS[t].map(k => `<button data-par="${k}"><small>${SHORT[k] || CTL[k].l}</small><output id="o_${k}"></output></button>`).join('');
   $('#ctls').innerHTML = SETS[t].map(k => `<div class="ctl" data-k="${k}"><input type="range" id="s_${k}" aria-label="${CTL[k].l}" min="0" max="1000" step="1" style="${CTL[k].trk ? '--trk:' + CTL[k].trk : ''}"><small id="b_${k}"></small></div>`).join(''); showPar(PAR[t] || SETS[t][0]);
   if (t === 'ecl') h += '<div class="row"><button class="btn" data-go="0">별 B가 가려질 때</button><button class="btn" data-go="0.5">별 A가 가려질 때</button></div>';
   if (t === 'calc') h += '<div class="row"><button class="btn" id="book">교과서 64쪽 자료</button><button class="btn" id="dbl">두 속도를 2배로</button></div>';
   if (t === 'ml') h += '<div class="row"><button class="btn" id="fit">계산한 추세선 보기</button><button class="btn" id="b35">기울기 3.5, 높이 1</button></div>';
   if (t === 'algol') h += '<div class="row"><button class="btn" id="mark">이 순간 표시</button><button class="btn" id="unmark">표시 지우기</button><button class="btn" id="near">알골 가까이 가기</button></div>';
+  if (t === 'cover') h += '<div class="row"><button class="btn" data-front="1">별 B를 앞에</button><button class="btn" data-front="0">별 A를 앞에</button><button class="btn" id="covx">처음 값으로</button></div>';
+  if (t === 'curve') h += '<div class="row"><button class="btn" id="pt">점 찍기</button><button class="btn" id="ptx">점 지우기</button><button class="btn" id="cvs"></button></div>';
   h += '</div><div class="seg"><button data-seg="v">관측 값</button><button data-seg="m">탐사 임무 <b id="mc"></b></button></div><div class="a2"><dl id="read"></dl><div id="mis"></div></div>';
   p.innerHTML = h; $('#dock').scrollTop = 0; showSeg(false); $('#lead').textContent = LEAD[t]; buildMissions(); refresh();
 }
@@ -437,15 +466,18 @@ const yes = (b, s) => `<span class="${b ? 'ok' : 'no'}">${s}</span>`;
 const mNote = m => m < .08 ? '<span class="mid">별이 되기엔 가벼움</span>' : m > 100 ? '<span class="mid">너무 무거움</span>' : '';
 function refresh() {
   derive(); const t = KEY(), L = [];
-  for (const k of SETS[t]) { const e = $('#s_' + k); if (!e) continue; const v = BIN() ? Y()[k] : S[k]; e.value = Math.round(clamp(CTL[k].to(v), 0, 1) * 1000); $('#o_' + k).textContent = CTL[k].out(); $('#b_' + k).textContent = CTL[k].sub(); e.setAttribute('aria-valuetext', CTL[k].out()); }
+  for (const k of SETS[t]) { const e = $('#s_' + k); if (!e) continue; const v = CTL[k].get ? CTL[k].get() : SYS() ? Y()[k] ?? 0 : S[k]; e.value = Math.round(clamp(CTL[k].to(v), 0, 1) * 1000); $('#o_' + k).textContent = CTL[k].out(); $('#b_' + k).textContent = CTL[k].sub(); e.setAttribute('aria-valuetext', CTL[k].out()); }
   if (t === 'algol') { const F = alF(S.obs), g = gaps(); L.push(['지금 밝기 (평소 = 100 %)', `<span class="${F < .97 ? 'mid' : ''}">${Math.round(F * 100)} %</span>`], ['표시한 날', S.marks.length ? S.marks.map(x => x.toFixed(2)).join(', ') : '-'], ['어두운 때 사이의 간격', g.length ? g.map(x => x.toFixed(2) + '일').join(', ') : '-']); }
   if (t === 'vis') { const v = D.v; L.push(['두 별의 가장 큰 각거리', f(v.al) + '″'], ['두 별 사이의 거리', `${f(v.al)} ÷ ${f(v.par)} = ${f(D.s.a)} AU`], ['공전 주기', fTime(v.P)], ['질량의 합 (a³ ÷ P²)', fM(D.M)], ['가장 멀어졌을 때', yes(v.seen, v.seen ? '두 별로 구별됨' : '한 점으로 보임')]); }
   if (t === 'ecl') { const e = D.e, sm = D.s.RA <= D.s.RB ? 'A' : 'B', bg = sm === 'A' ? 'B' : 'A'; L.push(['별 A가 가려질 때', e.hits ? fPct(e.dA) + ' 감소' + (!e.same && e.primary === 'A' ? ' (주극소)' : e.same ? '' : ' (부극소)') : '-'], ['별 B가 가려질 때', e.hits ? fPct(e.dB) + ' 감소' + (!e.same && e.primary === 'B' ? ' (주극소)' : e.same ? '' : ' (부극소)') : '-'], ['공전 주기', fTime(e.P)], ['어두운 시간 (t₁~t₄)', e.hits ? fTime(2 * e.hOut * e.P) : '식현상 없음']);
     if (e.total) L.push([`별 ${sm}의 반지름: πa(t₂−t₁)÷P`, f(e.rSmall, 2) + ' × 태양'], [`별 ${bg}의 반지름: πa(t₃−t₁)÷P`, f(e.rBig, 2) + ' × 태양']); else L.push(['반지름 계산', e.hits ? '일부만 가려져 t₂, t₃가 없음' : '-']); }
   if (t === 'spec') { const v = D.sp; L.push(['별 A의 최대 시선 속도', f(v.KA) + ' km/s'], ['별 B의 최대 시선 속도', f(v.KB) + ' km/s'], ['속도의 비 (A : B)', v.KA ? `1 : ${f(v.KB / v.KA)}` : '-'], ['질량의 비 (A : B)', `${f(D.s.mA / D.s.mB)} : 1`], ['공전 주기', fTime(v.P)]); }
+  if (t === 'cover') { const c = D.c, b = S.cov.f ? 'A' : 'B', r = D.s; document.querySelectorAll('[data-front]').forEach(e => e.setAttribute('aria-pressed', +e.dataset.front === S.cov.f)); L.push([`별 ${b}가 가려진 넓이`, Math.round(c.part * 100) + ' %'], ['두 별을 합한 밝기', `<span class="${c.F < .995 ? 'mid' : ''}">${Math.round(c.F * 100)} %</span>`], ['별 A', `${r.TA.toLocaleString('ko')} K, 반지름 ${f(r.RA)}`], ['별 B', `${r.TB.toLocaleString('ko')} K, 반지름 ${f(r.RB)}`]); }
+  if (t === 'curve') { const c = S.cur, n = c.pts.length; $('#cvs').textContent = c.show ? '곡선 숨기기' : '곡선 보기'; $('#cvs').setAttribute('aria-pressed', c.show); L.push(['잰 파장 변화', sg(c.x, 3) + ' nm'], ['시선 속도', sg(P.speedOf(c.x), 0) + ' km/s'], ['찍은 점', n + '개']); }
   if (t === 'calc') { const q = D.q; L.push(['① a₁ = v₁P ÷ 2π', fA(q.a1)], ['　 a₂ = v₂P ÷ 2π', fA(q.a2)], ['② 두 별 사이의 거리 a', f(q.a) + ' AU'], ['③ 질량의 합 a³ ÷ P²', fM(q.sum)], ['④ 질량비 (A : B) = a₂ : a₁', `${f(q.a2 / q.a1)} : 1`], ['⑤ 별 A의 질량', fM(q.mA)], ['　 별 B의 질량', fM(q.mB)]); const n = mNote(q.mA) || mNote(q.mB); if (n) L.push(['참고', n]); }
   if (t === 'ml') L.push(['직선의 식', `광도 = ${S.b ? f(Math.pow(10, S.b)) + ' × ' : ''}질량<sup>${f(S.n)}</sup>`], ['별과 직선의 평균 차이', `약 ${f(Math.pow(10, D.rms))}배`], ['초록 선으로 읽은 질량', fM(D.M)]);
   $('#read').innerHTML = L.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
+  if (t === 'curve') { const c = S.cur, n = c.pts.length; $('#read').insertAdjacentHTML('beforeend', `<dd id="tipr">${c.msg || (c.show ? '곡선이 며칠마다 되풀이되나요?' : n < NEED ? `점을 ${NEED}개 이상 찍으면 곡선을 볼 수 있습니다.` : cuWide() ? '이제 곡선을 볼 수 있습니다.' : '날짜를 더 넓게 벌려 점을 찍어 보세요.')}</dd>`); }
   if (BIN()) { const K = Math.max(D.sp.KA, D.sp.KB); $('#cmp').innerHTML = [['안시 쌍성', D.v.seen, D.v.seen ? `각거리 ${f(D.v.al, 2)}″` : `각거리 ${f(D.v.al, 2)}″, 한 점`], ['식쌍성', D.e.hits, D.e.hits ? '서로 가림' : '가리지 않음'], ['분광 쌍성', K >= 1, K >= 1 ? `최대 ${f(K, 2)} km/s` : '속도 변화가 너무 작음']].map(x => `<dt>${x[0]}</dt><dd>${yes(x[1], x[2])}</dd>`).join(''); }
   checkMissions();
 }
@@ -455,11 +487,11 @@ function example() { S.sys[S.tab] = EX[S.tab](); S.preset = null; if (S.tab in S
 function startQuiz(k) {
   const z = { touched: false, won: false, seed: Math.floor(Math.random() * 1e5) }, s = S.sys[k] = EX[k](); S.preset = null;
   if (k === 'ecl') { z.v = +(2.2 + 2.6 * Math.random()).toFixed(1); s.RB = z.v > 3.5 ? 1.5 : 5.5; z.s = { ...s, RB: z.v }; z.keep = ['TA', 'TB', 'RA', 'tilt', 'a']; }
-  else { z.mA = +(1.5 + 3 * Math.random()).toFixed(1); z.mB = +(z.mA * (.35 + .4 * Math.random())).toFixed(1); Object.assign(s, MSS(1, 1, { a: .15, tilt: 0, dist: 60 })); z.s = MSS(z.mA, z.mB, { a: .15, tilt: 0, dist: 60 }); z.keep = ['a', 'tilt']; }
+  else { z.mA = +(1.5 + 3 * Math.random()).toFixed(1); z.mB = +(z.mA * (.35 + .4 * Math.random())).toFixed(1); Object.assign(s, MSS(1, 1, { a: .15, tilt: 0, dist: 60 })); z.s = MSS(z.mA, z.mB, { a: .15, tilt: 0, dist: 60 }); z.keep = ['a', 'tilt', 'gam']; s.gam = 0; }
   z.ref = Object.fromEntries(z.keep.map(q => [q, s[q]])); S.quiz[k] = z; S.done[MIS[k].find(m => m.quiz).id] = null; buildMissions(); refresh(); fit();
 }
 const quizValid = () => { const z = S.quiz[S.tab]; if (z && z.keep.some(q => z.ref[q] !== Y()[q])) { S.quiz[S.tab] = null; buildMissions(); } };
-$('#bar').addEventListener('input', e => { const k = e.target.id.slice(2); if (!CTL[k]) return; if (k === 'obs') setPlay(false); const v = CTL[k].from(e.target.value / 1000); if (!BIN()) { S[k] = v; touch(); return; }
+$('#bar').addEventListener('input', e => { const k = e.target.id.slice(2); if (!CTL[k]) return; if (k === 'obs' || k === 'day' || k === 'line') setPlay(false); const v = CTL[k].from(e.target.value / 1000); if (CTL[k].set) { CTL[k].set(v); S.cur.msg = ''; touch(); return; } if (S.tab === 'cover') { Y()[k] = v; S.seen = {}; covAt(S.cov.x, S.cov.y); touch(); return; } if (!BIN()) { S[k] = v; touch(); return; }
   const s = Y(); s[k] = v; if (k === 'mA' || k === 'mB') { const q = P.ms(v), c = k[1]; s['R' + c] = q.R; s['T' + c] = q.T; } S.preset = null; const z = S.quiz[S.tab]; if (z) z.touched = true; quizValid(); touch(); });
 // − + 단추: 값이 눈에 보이게 바뀔 때까지 조금씩 옮긴다. 누르고 있으면 되풀이한다
 const nudge = d => { const i = document.querySelector('.ctl.on input'), o = $('#o_' + i.id.slice(2)), was = o.textContent, v0 = +i.value; for (let k = 2; k <= 60; k += 1) { const v = clamp(v0 + d * k, 0, 1000); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); refresh(); if (o.textContent !== was || v === 0 || v === 1000) break; } };
@@ -469,18 +501,22 @@ document.querySelectorAll('.nud').forEach(b => { let t = 0; const d = +b.dataset
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.par) showPar(d.par); if (d.seg) showSeg(d.seg === 'm'); if (d.mi) { const n = MIS[KEY()].length; MI[KEY()] = ((MI[KEY()] || 0) + +d.mi + n) % n; buildMissions(); }
   if (b.id === 'mark') { if (!S.marks.some(x => Math.abs(x - S.obs) < .05) && S.marks.length < 6) S.marks = [...S.marks, S.obs].sort((x, y) => x - y); touch(); } if (b.id === 'unmark') { S.marks = []; touch(); }
   if (b.id === 'near') { const { name, ...v } = PRESETS.algol; S.sys.ecl = { ...v }; S.quiz.ecl = null; S.near = true; S.done.g3 = S.done.g3 || esc(MIS.algol[2].a); S.preset = null; S.ph = .40; setTab('ecl'); setPlay(true); }
+  if (d.front) { S.cov.f = +d.front; touch(); } if (b.id === 'covx') { S.sys.cover = EX.cover(); S.cov = { x: 5.2, y: .9, f: 1 }; S.seen = {}; touch(); }
+  if (b.id === 'pt') { const c = S.cur, v = P.speedOf(c.x); setPlay(false); if (Math.abs(v - cuV(c.t)) > 8) c.msg = '측정선을 흡수선 한가운데에 맞춘 뒤 찍어 주세요.'; else { c.msg = ''; c.pts = [...c.pts.filter(p => Math.abs(p[0] - c.t) > .45), [c.t, v]].sort((x, y) => x[0] - y[0]); } touch(); }
+  if (b.id === 'ptx') { S.cur.pts = []; S.cur.show = false; S.cur.msg = ''; touch(); } if (b.id === 'cvs') { const c = S.cur; if (c.show) c.show = false; else if (cuWide()) c.show = true; c.msg = ''; touch(); }
   if (d.go) { setPlay(false); S.ph = +d.go; } if (b.id === 'book') { S.Pd = 18; S.vA = 20; S.vB = 60; touch(); } if (b.id === 'dbl') { const k = Math.min(2, 150 / Math.max(S.vA, S.vB)); S.vA *= k; S.vB *= k; touch(); }
   if (b.id === 'fit') { S.n = +P.FIT.n.toFixed(2); S.b = +P.FIT.b.toFixed(2); touch(); } if (b.id === 'b35') { S.n = 3.5; S.b = 0; touch(); }
   if (d.pre) preset(d.pre); if (b.id === 'ex') example(); if (d.quiz) startQuiz(d.quiz); if (d.quit) { S.quiz[d.quit] = null; buildMissions(); refresh(); }
   if (d.q) { const m = MIS[KEY()].find(x => x.id === d.q); S.ans[m.id] = +d.i; if (+d.i === m.c) complete(m); buildMissions(); } });
-function setTab(t, sub) { S.tab = t; if (sub) S.sub = sub; const k = KEY(); Object.values(labs).forEach(e => e.style.display = 'none'); S.earthView = false; if (k === 'ml') buildML(); const ec = t === 'ecl' || t === 'algol'; if (ec) S.esub = t; document.body.className = (ec || t === 'mass' ? 'steps ' : '') + (t === 'vis' || t === 'ecl' ? 'scope' : ''); $('#real').style.display = BIN() ? '' : 'none';
-  $('#steps').style.display = ec || t === 'mass' ? '' : 'none'; document.querySelectorAll('[data-sub]').forEach(b => { b.style.display = (b.dataset.sub === 'algol' || b.dataset.sub === 'ecl') === ec ? '' : 'none'; b.setAttribute('aria-pressed', b.dataset.sub === k); });
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === (ec ? 'ecl' : t))); $('#view').style.display = BIN() ? '' : 'none'; $('#play').style.display = $('#pp').style.display = k === 'ml' ? 'none' : ''; $('#scope').style.display = t === 'vis' || t === 'ecl' ? '' : 'none';
-  $('#c1').style.cursor = k === 'ml' ? 'default' : ''; $('#c2').classList.toggle('grab', k === 'calc');
+let kept = null; // 가려 보기와 곡선 만들기는 멈춘 채 시작하고, 나가면 재생 상태를 되돌린다
+function setTab(t, sub) { const own = t === 'cover' || t === 'curve'; if (own && kept === null) { kept = S.play; setPlay(false); } else if (!own && kept !== null) { setPlay(kept); kept = null; } S.tab = t; if (sub) S.sub = sub; const k = KEY(); Object.values(labs).forEach(e => e.style.display = 'none'); S.earthView = false; if (k === 'ml') buildML(); const ec = t === 'ecl' || t === 'algol' || t === 'cover', sp = t === 'spec' || t === 'curve', grp = ec ? 'ecl' : sp ? 'spec' : t; if (ec) S.esub = t; if (sp) S.ssub = t; document.body.className = (ec || sp || t === 'mass' ? 'steps ' : '') + (t === 'vis' || t === 'ecl' ? 'scope' : ''); $('#real').style.display = BIN() ? '' : 'none';
+  $('#steps').style.display = ec || sp || t === 'mass' ? '' : 'none'; document.querySelectorAll('[data-sub]').forEach(b => { b.style.display = SUBS[b.dataset.sub] === grp ? '' : 'none'; b.setAttribute('aria-pressed', b.dataset.sub === k); });
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === grp)); $('#view').style.display = BIN() ? '' : 'none'; $('#play').style.display = $('#pp').style.display = k === 'ml' ? 'none' : ''; $('#scope').style.display = t === 'vis' || t === 'ecl' ? '' : 'none';
+  $('#c1').style.cursor = k === 'ml' ? 'default' : ''; $('#c2').classList.toggle('grab', k === 'calc' || k === 'curve');
   qHold = Math.max(qHold, time + 2); frames = spent = 0; viewBtn(); buildPanel(); layout(); resetCam(); }
 $('#tabs').innerHTML = TABS.map(t => `<button role="tab" data-t="${t[0]}">${t[1]}</button>`).join('');
-$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t === 'ecl' ? S.esub : b.dataset.t); };
-$('#steps').onclick = e => { const b = e.target.closest('button'); if (b) { const s = b.dataset.sub; s === 'algol' || s === 'ecl' ? setTab(s) : setTab('mass', s); } };
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t === 'ecl' ? S.esub : b.dataset.t === 'spec' ? S.ssub : b.dataset.t); };
+$('#steps').onclick = e => { const b = e.target.closest('button'); if (b) { const s = b.dataset.sub; SUBS[s] !== 'mass' ? setTab(s) : setTab('mass', s); } };
 $('#pp').onclick = () => { S.play = !S.play; $('#pp').textContent = S.play ? '일시정지' : '재생'; };
 const setPlay = v => { if (S.play !== v) $('#pp').click(); };
 $('#play').addEventListener('click', e => { if (e.target.dataset.sp) { S.speed = +e.target.dataset.sp; spBtn(); setPlay(true); } });
@@ -497,19 +533,20 @@ $('#quality').onclick = () => { autoQ = false; setQ((ql + 1) % 3); }; let autoQ 
 // ───────── 배치와 카메라 ─────────
 let W = 1, H = 1, F = { x: 0, y: 0, w: 1, h: 1 };
 function layout() { W = innerWidth; H = innerHeight; R.setSize(W, H, false); document.documentElement.style.setProperty('--barh', $('#bar').offsetHeight + 'px'); const d = $('#dock').getBoundingClientRect(), by = $('#bar').getBoundingClientRect().top; const sx = $('#scope').style.display === 'none' ? 0 : $('#scope').getBoundingClientRect().right; // 망원경 창이 손잡이·별을 덮지 않게 비켜 배치
-  const k = KEY(), top = Math.max(56, $('#lead').getBoundingClientRect().bottom - (k === 'ml' || k === 'algol' ? 0 : 16)), low = k === 'algol' || k === 'calc' ? 34 : 14; F = { x: sx, y: top, w: d.left - sx, h: Math.max(80, by - low - top) };
+  const k = KEY(), top = Math.max(56, $('#lead').getBoundingClientRect().bottom - (k === 'ml' || k === 'algol' ? 0 : k === 'spec' ? 70 : 16)), low = k === 'algol' || k === 'calc' ? 34 : 14; F = { x: sx, y: top, w: d.left - sx, h: Math.max(80, by - low - top) };
   cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - (F.x + F.w / 2), H / 2 - (F.y + F.h / 2), W, H); cam.updateProjectionMatrix();
   for (const c of ['#c1', '#c2']) { const e = $(c), r = e.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); e.width = Math.max(1, r.width * k); e.height = Math.max(1, r.height * k); e._k = k; } pts.material.uniforms.uP.value = obP.material.uniforms.uP.value = R.getPixelRatio(); }
 new ResizeObserver(() => layout()).observe($('#c1')); // 제목이 채워지며 그래프 높이가 바뀌어도 찌그러지지 않게
 addEventListener('resize', () => { layout(); fit(true); });
 const C = { az: .9, el: .4, r: 20, taz: .9, tel: .4, tr: 20, t: V3(), tt: V3() };
-const DM = { vis: 5.4, ecl: 6.4, spec: 4.9 }, earthX = () => S.tab === 'vis' ? 8.6 + 2.2 * Math.log10(Y().dist) : S.tab === 'ecl' ? 11.5 : 10.5, EXM = { vis: 13, ecl: 11.5, spec: 10.5 };
+const DM = { vis: 5.4, ecl: 6.4, spec: 4.9, curve: 4.9 }, earthX = () => S.tab === 'vis' ? 8.6 + 2.2 * Math.log10(Y().dist) : S.tab === 'ecl' ? 11.5 : 10.5, EXM = { vis: 13, ecl: 11.5, spec: 10.5, curve: 10.5 };
 // 화면 배율은 화면마다 고정: 값을 바꿨을 때 크기 변화가 그대로 보이게 한다
 function fit() { const h = Math.tan(cam.fov * Math.PI / 360) * F.h / H * .92, w = h * F.w / F.h, k = KEY();
   if (k === 'algol') { C.tr = Math.max(1.62 / h, 1.25 / w); C.tt.set(0, 0, 0); return; }
+  if (k === 'cover') { C.tr = Math.max(6.7 / w, 4.6 / h); C.tt.set(0, 0, 0); return; }
   if (k === 'calc') { C.tr = Math.max(6.4 / w, 4.9 / h); C.tt.set(0, 0, 0); return; } if (k === 'ml') { C.tr = Math.max(7.9 / w, 4.75 / h); C.tt.set(0, 0, 0); return; }
   const m = DM[k], ex = EXM[k]; C.tr = S.earthView ? (m + .6) / Math.min(h, w) : Math.max((ex + m) / 2 * 1.14 / w, (m + .7) / h * .92); C.tt.set(S.earthView ? 0 : (ex - m) / 2 * .92, 0, 0); }
-function resetCam() { const k = KEY(); [C.taz, C.tel] = k === 'algol' ? [0, 0] : k === 'calc' ? [0, 1.02] : k === 'ml' ? [-.28, .16] : S.earthView ? [Math.PI / 2, 0] : k === 'spec' ? [.30, .62] : [.42, .40]; fit(); }
+function resetCam() { const k = KEY(); [C.taz, C.tel] = k === 'algol' || k === 'cover' ? [0, 0] : k === 'calc' ? [0, 1.02] : k === 'ml' ? [-.28, .16] : S.earthView ? [Math.PI / 2, 0] : k === 'spec' || k === 'curve' ? [.30, .62] : [.42, .40]; fit(); }
 const camPos = () => V3(Math.sin(C.az) * Math.cos(C.el), Math.sin(C.el), Math.cos(C.az) * Math.cos(C.el)).multiplyScalar(C.r).add(C.t);
 
 // ───────── 끌기 ─────────
@@ -517,33 +554,37 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitV = V3(); let d
 const setRay = e => { ndc.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(ndc, cam); };
 const scr = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H, q.z]; };
 const near = (e, o, r) => { if (!o.visible) return false; const [x, y] = scr(o.position); return Math.hypot(e.clientX - x, e.clientY - y) < r + (e.pointerType === 'touch' ? 16 : 0); };
-function pick(e) { const k = KEY(); if (k === 'algol') return 'sky'; if (k === 'ml') return near(e, h1, 26) ? 'h1' : near(e, h2, 26) ? 'h2' : null; if (handle.visible && near(e, handle, 26)) return 'tilt';
-  const c = [['A', A.s], ['B', B.s]].filter(q => near(e, q[1], 14 + scr2(q[1].position, q[1].scale.x))).sort((p, q) => scr(p[1].position)[2] - scr(q[1].position)[2]); return c.length ? c[0][0] : null; }
+function pick(e) { const k = KEY(); if (k === 'algol') return 'sky'; if (k === 'cover') return 'cov'; if (k === 'ml') return near(e, h1, 26) ? 'h1' : near(e, h2, 26) ? 'h2' : null; if (handle.visible && near(e, handle, 26)) return 'tilt';
+  const c = [['A', A.s], ['B', B.s]].filter(q => q[1].visible && near(e, q[1], 14 + scr2(q[1].position, q[1].scale.x))).sort((p, q) => scr(p[1].position)[2] - scr(q[1].position)[2]); return c.length ? c[0][0] : null; }
 const planeHit = (n, p) => ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, p), hitV);
 const fingers = new Map(); let pinch = null; const span = () => { const [a, b] = [...fingers.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); };
-cv.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 터치 */ } if (fingers.size === 2) { endDrag(); pinch = { d: span(), r: C.tr }; } if (pinch) return; drag = { k: pick(e) || 'cam', x: e.clientX, y: e.clientY, tilt: BIN() ? Y().tilt : 0 }; if (drag.k === 'A' || drag.k === 'B' || drag.k === 'sky') { drag.was = S.play; setPlay(false); } cv.classList.add('drag'); });
-cv.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]); if (pinch) { if (fingers.size === 2) C.tr = clamp(pinch.r * pinch.d / span(), 3, 90); return; }
+cv.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 터치 */ } if (fingers.size === 2) { endDrag(); pinch = { d: span(), r: C.tr }; } if (pinch) return; drag = { k: pick(e) || 'cam', x: e.clientX, y: e.clientY, tilt: BIN() ? Y().tilt : 0, y0: S.cov.y }; if (drag.k === 'A' || drag.k === 'B' || drag.k === 'sky' || drag.k === 'cov') { drag.was = S.play; setPlay(false); } cv.classList.add('drag'); });
+cv.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]); if (pinch) { if (fingers.size === 2) C.tr = clamp(pinch.r * pinch.d / span(), near3(), 90); return; }
   if (!drag) { cv.classList.toggle('hot', !!pick(e)); return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (drag.k === 'cam') { if (S.earthView && Math.hypot(dx, dy) > 6) { S.earthView = false; viewBtn(); fit(); } C.taz -= dx * .006; C.tel = clamp(C.tel + dy * .005, -1.35, 1.5); drag.x = e.clientX; drag.y = e.clientY; return; }
   if (drag.k === 'sky') { S.obs = clamp(S.obs + dx * .008, 0, DAYS); drag.x = e.clientX; touch(); return; }
+  if (drag.k === 'cov') { const u = 1 / (scr2(V3(), 1) * D.k); covAt(S.cov.x + dx * u, drag.y0 - dy * u); drag.x = e.clientX; touch(); return; }
   if (drag.k === 'tilt') { let t = clamp(drag.tilt - dy * .32, 0, 90); if (t < 1.2) t = 0; if (t > 88.8) t = 90; Y().tilt = Math.round(t * 10) / 10; S.preset = null; quizValid(); touch(); return; }
   setRay(e);
   if (drag.k === 'h1' || drag.k === 'h2') { if (!planeHit(V3(0, 0, 1), V3())) return; const y = clamp(hitV.y, ly(-4.6), ly(5)) / .82, i = drag.k === 'h1' ? 0 : 1, yo = S.n * HX[1 - i] + S.b, n = clamp(i ? (y - yo) / (HX[1] - HX[0]) : (yo - y) / (HX[1] - HX[0]), 2, 5); S.b = +clamp(yo - n * HX[1 - i], -1, 1).toFixed(3); S.n = +n.toFixed(3); touch(); return; }
-  const n = V3(0, 0, 1).applyQuaternion(plane.quaternion); if (Math.abs(ray.ray.direction.dot(n)) < .06) { S.ph = clampPh(S.ph + dx * .002); drag.x = e.clientX; return; }
-  if (planeHit(n, plane.position)) { const l = plane.worldToLocal(hitV.clone()); S.ph = clampPh(Math.atan2(l.y, l.x) / TAU + (drag.k === 'B' ? .5 : 0)); if (KEY() === 'calc') dragRadius(drag.k, Math.hypot(l.x, l.y)); }
+  const n = V3(0, 0, 1).applyQuaternion(plane.quaternion); if (Math.abs(ray.ray.direction.dot(n)) < .06) { if (KEY() !== 'curve') S.ph = clampPh(S.ph + dx * .002); drag.x = e.clientX; return; }
+  if (planeHit(n, plane.position)) { const l = plane.worldToLocal(hitV.clone()); if (KEY() === 'curve') { const p = Math.atan2(l.y, l.x) / TAU + (drag.k === 'B' ? .5 : 0); S.cur.t = clamp(S.cur.t + clampPh(p - cuPh(S.cur.t)) * 12, 0, SPAN); S.cur.msg = ''; touch(); return; } S.ph = clampPh(Math.atan2(l.y, l.x) / TAU + (drag.k === 'B' ? .5 : 0)); if (KEY() === 'calc') dragRadius(drag.k, Math.hypot(l.x, l.y)); }
 });
 // 별을 안팎으로 끌기: 다른 별의 궤도와 주기는 그대로 두고, 화면 반지름 r 이 되는 궤도 반지름을 찾는다
 function dragRadius(k, r) { const o = k === 'A' ? D.q.a2 : D.q.a1; let lo = 1e-5, hi = 2; for (let i = 0; i < 40; i++) { const m = Math.sqrt(lo * hi), a = m + o; gd(a) * m / a < r ? lo = m : hi = m; } S['v' + k] = Math.round(clamp(P.speedFrom(S.Pd, lo), 5, 150)); touch(); }
-const endDrag = () => { if (!drag) return; if (drag.was) setPlay(true); drag = null; cv.classList.remove('drag'); };
+const endDrag = () => { if (!drag) return; if (drag.was) setPlay(true); drag = null; touch(); cv.classList.remove('drag'); };
 for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(k, e => { if (!fingers.delete(e.pointerId)) return; if (!fingers.size) pinch = null; else if (pinch && fingers.size === 2) pinch = { d: span(), r: C.tr }; endDrag(); }); // 두 손가락을 모두 뗄 때까지는 끌기로 바뀌지 않는다
-cv.addEventListener('wheel', e => { e.preventDefault(); C.tr = clamp(C.tr * Math.exp(e.deltaY * .001), 3, 90); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); C.tr = clamp(C.tr * Math.exp(e.deltaY * .001), near3(), 90); }, { passive: false });
+const near3 = () => KEY() === 'cover' ? 12 : 3, covAt = (x, y) => { const L = reach(); S.cov.x = clamp(x, -L, L); S.cov.y = clamp(y, -3, 3); };
 const clampPh = p => p - Math.round(p);
 const scrub = (el, ok, fn, hold = true) => { let on = false, was, x0; el.addEventListener('pointerdown', e => { if (!ok()) return; on = true; was = hold && S.play; x0 = e.clientX; if (hold) setPlay(false); el.setPointerCapture(e.pointerId); fn(e, 0); }); el.addEventListener('pointermove', e => { if (on && ok()) { fn(e, e.clientX - x0); x0 = e.clientX; } }); const up = () => { if (on && was) setPlay(true); on = false; }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); };
 const AX = {}; const atX = (e, id) => { const r = $(id).getBoundingClientRect(), u = clamp((e.clientX - r.left - PAD.l) / (r.width - PAD.l - PAD.r), 0, 1); return lerp(AX[id][0], AX[id][1], u); };
-scrub($('#c1'), () => KEY() !== 'ml', e => { if (KEY() === 'algol') { S.obs = clamp(atX(e, '#c1'), 0, DAYS); touch(); } else S.ph = clampPh(atX(e, '#c1')); });
+scrub($('#c1'), () => KEY() !== 'ml', e => { if (KEY() === 'algol') { S.obs = clamp(atX(e, '#c1'), 0, DAYS); touch(); } else if (KEY() === 'cover') { covAt(atX(e, '#c1'), S.cov.y); touch(); } else if (KEY() === 'curve') { S.cur.t = clamp(atX(e, '#c1'), 0, SPAN); S.cur.msg = ''; touch(); } else S.ph = clampPh(atX(e, '#c1')); });
 scrub($('#c2'), () => KEY() === 'ecl', e => { S.ph = clampPh(atX(e, '#c2')); });
 scrub($('#hole'), BIN, (e, dx) => { S.ph = clampPh(S.ph + dx * .0012); });
 const SEE = 46; scrub($('#c2'), () => KEY() === 'calc', e => { const r = $('#c2').getBoundingClientRect(), u = clamp((e.clientX - r.left - SEE) / (r.width - 2 * SEE), .04, .96), v = S.vA + S.vB; S.vA = clamp(Math.round(v * u), 5, 150); S.vB = clamp(v - S.vA, 5, 150); touch(); }, false);
+
+scrub($('#c2'), () => KEY() === 'curve', e => { const r = $('#c2').getBoundingClientRect(); setPlay(false); S.cur.x = clamp(((e.clientX - r.left) / r.width * 2 - 1) * .2, -XM, XM); S.cur.msg = ''; touch(); }, false);
 
 // ───────── 그래프 ─────────
 const PAD = { l: 64, r: 14, t: 8, b: 24 };
@@ -564,7 +605,7 @@ const ball = (g, x, y, r, c) => { g.beginPath(); g.arc(x, y, Math.max(.5, r), 0,
 const css = T => { const k = starRGB(T); return `rgb(${[k.x, k.y, k.z].map(v => Math.round(255 * (v * .82 + .18))).join()})`; };
 const inWin = (x0, x1, p) => { for (let k = -2; k <= 2; k++) if (p + k >= x0 - 1e-9 && p + k <= x1 + 1e-9) return p + k; return null; };
 function charts() {
-  const k = KEY(), s = D.s; AX['#c1'] = [0, 2]; if (k === 'algol') return obsCharts();
+  const k = KEY(), s = D.s; AX['#c1'] = [0, 2]; if (k === 'algol') return obsCharts(); if (k === 'cover') return coverCharts(); if (k === 'curve') return curveCharts();
   if (k === 'vis') {
     const v = D.v, hi = Math.max(v.al, 1.4) * 1.15, p = [], c = chart('#c1', 0, 2, 0, hi, ticks(0, hi, 4), x => f(x) + '″', [0, .5, 1, 1.5, 2].map(x => [x, x ? fTime(x * v.P) : '0'])); for (let i = 0; i <= 240; i++) p.push([i / 120, v.sep(i / 120)]);
     const y = c.Y(1); c.g.fillStyle = 'rgba(255,125,107,.13)'; c.g.fillRect(PAD.l, y, c.w - PAD.l - PAD.r, c.h - PAD.b - y); c.line([[0, 1], [2, 1]], '#ff7d6b', 1, [5, 4]); c.g.fillStyle = '#ff9d8e'; c.g.textAlign = 'right'; c.g.fillText('이보다 가까우면 한 점으로 보임', c.w - PAD.r - 4, y - 5); c.line(p, '#ffcf6b', 2.2); const x = S.ph < 0 ? S.ph + 1 : S.ph; c.now(x, v.sep(S.ph), '#ffcf6b');
@@ -581,9 +622,10 @@ function charts() {
     if (e.hits) { const g = c2.g, ts = e.total ? [[-e.hOut, 't₁'], [-e.hIn, 't₂'], [e.hIn, 't₃'], [e.hOut, 't₄']] : [[-e.hOut, 't₁'], [e.hOut, 't₄']]; g.setLineDash([3, 3]); g.strokeStyle = 'rgba(190,205,235,.45)'; g.lineWidth = 1; for (const [x, n] of ts) { const X = c2.X(m + x); g.beginPath(); g.moveTo(X, PAD.t); g.lineTo(X, c2.h - PAD.b); g.stroke(); } g.setLineDash([]); g.fillStyle = '#eef2fa'; g.font = '13px Pretendard,sans-serif'; g.textAlign = 'center'; const tight = e.total && c2.X(m + e.hIn) - c2.X(m - e.hIn) < 18; ts.forEach(([x, n], i) => { g.fillText(n, c2.X(m + x) + (tight && i === 1 ? -6 : tight && i === 2 ? 6 : 0), c2.h - 7); }); }
     c2.line(p2, '#ffcf6b', 2.2); if (Math.abs(S.ph - m) <= w) c2.now(S.ph, e.flux(S.ph), '#ffcf6b'); const h2 = e.hits ? [`별 ${who}가 가려질 때`, '그 부분만 확대'] : ['식현상 없음', '']; if ($('#st')._h !== h2.join()) { $('#st')._h = h2.join(); $('#st').innerHTML = `${h2[0]}<span>${h2[1]}</span>`; }
   } else if (k === 'spec' || k === 'calc') {
-    const v = k === 'spec' ? D.sp : { P: D.q.P, KA: S.vA, KB: S.vB, A: p => S.vA * Math.sin(TAU * p), B: p => -S.vB * Math.sin(TAU * p) }, z = k === 'spec' && S.quiz.spec, q = z && P.spectro(z.s), Tm = 2 * (q ? q.P : v.P), m = niceUp(Math.max(v.KA, v.KB, q ? Math.max(q.KA, q.KB) : 0, 2) * 1.12); AX['#c1'] = [0, Tm / v.P]; AX.top = m;
+    const v = k === 'spec' ? D.sp : { P: D.q.P, KA: S.vA, KB: S.vB, A: p => S.vA * Math.sin(TAU * p), B: p => -S.vB * Math.sin(TAU * p) }, z = k === 'spec' && S.quiz.spec, q = z && P.spectro(z.s), Tm = 2 * (q ? q.P : v.P), m = niceUp(Math.max(v.KA, v.KB, q ? Math.max(q.KA, q.KB) : 0, 2) * 1.12 + Math.abs(k === 'spec' ? D.s.gam || 0 : 0)); AX['#c1'] = [0, Tm / v.P]; AX.top = m;
     const T = AX['#c1'][1], c = chart('#c1', 0, T, -m, m, [-m, -m / 2, 0, m / 2, m], x => (x > 0 ? '+' : '') + f(x), [0, .25, .5, .75, 1].map(x => [x * T, x ? fTime(x * Tm) : '0']));
     if (z) for (let i = 0; i < 46; i++) { const x = T * (i + .5) / 46, t = x * v.P / q.P; c.dot(x, q.A(t) + noise(i + z.seed) * q.KA * .03, 2.7, '#a9ccff'); c.dot(x, q.B(t) + noise(i + 99 + z.seed) * q.KB * .03, 2.7, '#ffd0a0'); }
+    if (k === 'spec' && D.s.gam) c.line([[0, D.s.gam], [T, D.s.gam]], 'rgba(238,242,250,.55)', 1.2, [5, 5]);
     const pa = [], pb = []; for (let i = 0; i <= 300; i++) { const x = T * i / 300; pa.push([x, v.A(x)]); pb.push([x, v.B(x)]); } c.line(pa, CA, 2.3); c.line(pb, CB, 2.3);
     let x = S.ph < 0 ? S.ph + 1 : S.ph; if (x <= T) { c.now(x, v.A(S.ph), CA); c.dot(x, v.B(S.ph), 5.5, CB); c.g.strokeStyle = '#fff'; c.g.lineWidth = 1.5; c.g.stroke(); }
     const g = c.g; g.textAlign = 'right'; g.fillStyle = '#ff7d6b'; g.fillText('멀어짐', c.w - PAD.r - 4, PAD.t + 11); g.fillStyle = '#6fb1ff'; g.fillText('다가옴', c.w - PAD.r - 4, c.h - PAD.b - 6); g.textAlign = 'left'; g.font = '600 13px Pretendard,sans-serif'; g.fillStyle = CA; g.fillText('별 A', PAD.l + 8, PAD.t + 12); g.fillStyle = CB; g.fillText('별 B', PAD.l + 44, PAD.t + 12);
@@ -595,6 +637,37 @@ function obsCharts() {
   for (const m of S.marks) { c.g.strokeStyle = '#ffcf6b'; c.g.lineWidth = 1.5; c.g.setLineDash([4, 3]); c.g.beginPath(); c.g.moveTo(c.X(m), PAD.t); c.g.lineTo(c.X(m), c.h - PAD.b); c.g.stroke(); c.g.setLineDash([]); } c.now(S.obs, alF(S.obs), '#ffcf6b');
   const n = clamp(Math.round((S.obs - T0) / AL.P), 0, 2), m = T0 + n * AL.P, c2 = chart('#c2', -.5, .5, 0, 1.12, [0, .5, 1], v => v * 100 + ' %', [[-1 / 3, '−8'], [0, '0'], [1 / 3, '+8시간']]), q = []; for (let i = -100; i <= 100; i++) q.push([i / 200, alF(m + i / 200)]); c2.line(q, '#a9ccff', 2.2); if (Math.abs(S.obs - m) <= .5) c2.now(S.obs - m, alF(S.obs), '#ffcf6b');
   head('알골의 밝기', '좌우로 끌면 시간이 움직임', '어두워지는 부분 확대', `${n + 1}번째`);
+}
+// 가려 보기: 앞의 별이 옆으로 지나갈 때의 밝기(점선은 앞뒤를 바꿨을 때)와, 지구에 오는 두 별의 빛
+function coverCharts() {
+  const s = D.s, L = D.L, o = { ...S.cov, f: 1 - S.cov.f }, c = chart('#c1', -L, L, 0, 1.2, [0, .5, 1], v => v * 100 + ' %', [[-L, '왼쪽'], [0, '뒤의 별 가운데'], [L, '오른쪽']]), a = [], b = []; AX['#c1'] = [-L, L];
+  for (let i = 0; i <= 400; i++) { const x = L * (i / 200 - 1); a.push([x, P.cover(s, { ...S.cov, x }).F]); b.push([x, P.cover(s, { ...o, x }).F]); } const col = q => q ? CB : CA;
+  c.line(b, col(o.f), 1.5, [5, 5]); c.line(a, col(S.cov.f), 2.4); c.now(S.cov.x, D.c.F, col(S.cov.f)); const g = c.g; g.textAlign = 'left'; g.fillStyle = col(S.cov.f); g.fillText(`실선: 별 ${'AB'[S.cov.f]}가 앞`, PAD.l + 4, PAD.t + 10); g.textAlign = 'right'; g.fillStyle = col(o.f); g.fillText(`점선: 별 ${'AB'[o.f]}가 앞`, c.w - PAD.r - 2, PAD.t + 10);
+  head('두 별을 합한 밝기', '앞의 별을 옆으로 옮길 때', '지구에 오는 두 별의 빛', '빈 칸은 가려진 빛');
+  const q = ctx2('#c2'), w = q.w, h = q.h, m = [s.RA ** 2 * s.TA ** 4, s.RB ** 2 * s.TB ** 4], mx = Math.max(...m), bw = Math.min(64, w * .2), y = h - 24, H1 = y - 8;
+  [0, 1].forEach(i => { const x = w * (i ? .68 : .32), full = Math.max(3, m[i] / mx * H1), left = full * (1 - (i === S.cov.f ? 0 : D.c.part)), k = q.g; k.fillStyle = css(i ? s.TB : s.TA); k.fillRect(x - bw / 2, y - left, bw, left); k.strokeStyle = 'rgba(214,226,255,.65)'; k.lineWidth = 1; k.setLineDash([3, 3]); k.strokeRect(x - bw / 2 + .5, y - full + .5, bw - 1, full - 1); k.setLineDash([]); k.fillStyle = i ? CB : CA; k.textAlign = 'center'; k.fillText('별 ' + 'AB'[i], x, h - 6); });
+}
+function renderCover() {
+  const s = D.s, k = D.k, f1 = S.cov.f, dz = (s.RA + s.RB) * k + .2, m = 1 - dz / C.r, fr = f1 ? B : A, bk = f1 ? A : B, r = [s.RA * k, s.RB * k], rb = r[1 - f1], rf = r[f1]; // 앞의 별은 지구 쪽에 두되, 겉보기 크기와 자리가 실제 비율이 되게 줄인다
+  const p = V3(S.cov.x * k, S.cov.y * k, 0), q = p.clone().multiplyScalar(m).setZ(dz); bk.set(V3(), rb, f1 ? s.TA : s.TB, time, .5); fr.set(q, rf * m, f1 ? s.TB : s.TA, time + 40, .5); fr.c.visible = false; // 앞 별의 빛무리가 뒤의 별을 밝히는 것처럼 보이지 않게
+  label(f1 ? 'A' : 'B', `별 ${f1 ? 'A' : 'B'}${D.c.part > .999 ? ' (모두 가려짐)' : ''}`, V3(), scr2(V3(), rb) + 16); label(f1 ? 'B' : 'A', `별 ${f1 ? 'B' : 'A'} (앞)`, p, -scr2(p, rf) - 16);
+}
+function curveCharts() {
+  const u = S.cur, c = chart('#c1', 0, SPAN, -75, 75, [-50, 0, 50], v => (v > 0 ? '+' : '') + v, [0, 3, 6, 9, 12, 15, 18, 21, 24].map(v => [v, v === SPAN ? v + '일' : String(v)])), g = c.g; AX['#c1'] = [0, SPAN];
+  c.line([[u.t, -75], [u.t, 75]], 'rgba(255,207,107,.7)', 1.3, [3, 4]); if (u.show) { const p = []; for (let i = 0; i <= 300; i++) p.push([i * SPAN / 300, cuV(i * SPAN / 300)]); c.line(p, CA, 2.3); } for (const [t, v] of u.pts) { c.dot(t, v, 8, 'rgba(255,255,255,.22)'); c.dot(t, v, 4.3, '#fff'); }
+  g.textAlign = 'right'; g.fillStyle = '#ff7d6b'; g.fillText('멀어짐', c.w - PAD.r - 4, PAD.t + 11); g.fillStyle = '#6fb1ff'; g.fillText('다가옴', c.w - PAD.r - 4, c.h - PAD.b - 6); head('내가 잰 시선 속도 (km/s)', '좌우로 끌면 날짜가 바뀜', '붉은 수소선 확대', '측정선을 좌우로 끌기');
+  const q = ctx2('#c2'), w = q.w, h = q.h, k = q.g, X = x => w / 2 + x / .2 * w / 2, y1 = 24, y2 = h - 22, x = X(P.shift(cuV(u.t))), m = X(u.x), sw = Math.max(2.6, w * .009); k.fillStyle = '#c23a31'; k.fillRect(0, y1, w, y2 - y1);
+  const gr = k.createLinearGradient(x - sw * 3, 0, x + sw * 3, 0); for (let i = 0; i <= 12; i++) { const z = (i / 12 - .5) * 6; gr.addColorStop(i / 12, `rgba(5,7,13,${(.94 * Math.exp(-z * z / 2)).toFixed(3)})`); } k.fillStyle = gr; k.fillRect(x - sw * 3, y1, sw * 6, y2 - y1);
+  k.strokeStyle = 'rgba(255,255,255,.7)'; k.lineWidth = 1; k.setLineDash([3, 4]); k.beginPath(); k.moveTo(w / 2, y1); k.lineTo(w / 2, y2); k.stroke(); k.setLineDash([]);
+  k.fillStyle = '#ffcf6b'; k.fillRect(m - 1, y1 - 8, 2, y2 - y1 + 8); ball(k, m, y1 - 12, 9, '#ffcf6b'); k.strokeStyle = '#1b1405'; k.lineWidth = 1.6; k.beginPath(); for (const e of [-1, 1]) { k.moveTo(m + e * 2, y1 - 15); k.lineTo(m + e * 5, y1 - 12); k.lineTo(m + e * 2, y1 - 9); } k.stroke();
+  k.font = '12px Pretendard,sans-serif'; k.fillStyle = '#a9b4c9'; k.textAlign = 'center'; k.fillText('656.28 nm', w / 2, h - 6); k.textAlign = 'left'; k.fillText('−0.2 짧은 파장', 0, h - 6); k.textAlign = 'right'; k.fillText('긴 파장 +0.2', w, h - 6);
+}
+function renderCurve() {
+  const ph = cuPh(S.cur.t), v = cuV(S.cur.t), a = orbPos(ph, D.dA), b = orbPos(ph + .5, D.dB), e = V3(earthX(), 0, 0), on = S.cur.show, W1 = .010 + C.r * .0010, ta = tan(ph); A.set(a, D.rA, D.sA.T, time, glow(D.sA.T, D.sA.R)); B.show(on); if (on) B.set(b, D.rB, D.sB.T, time + 40, .3);
+  orbB.visible = on; for (const [o, d, p] of [[orbA, D.dA, ph], [orbB, D.dB, ph + .5]]) { U(o, 'uD', d); U(o, 'uH', TAU * p); U(o, 'uW', W1); } arrA.set(a.clone().addScaledVector(ta, D.rA), ta, 50 / 42, .035);
+  earth.visible = true; earth.position.copy(e); earth.scale.setScalar(.36); earth.rotation.y = time * .15; U(earth, 'uL', V3(-1, .25, .35).normalize()); U(earth, 'uT', time); U(earth, 'uLC', V3(1, .95, .9));
+  const d = e.clone().sub(a).normalize(); U(wavA, 'uO', a.clone().addScaledVector(d, D.rA + .08)); U(wavA, 'uE', e.clone().addScaledVector(d, -.42)); U(wavA, 'uT', time); U(wavA, 'uTh', TAU * (ph + .5)); U(wavA, 'uA', .25 + .24 * Math.log10(51)); U(wavA, 'uW', .011 + C.r * .0008);
+  label('A', '보이는 별', a, side(arrA, a) * (scr2(a, D.rA) + 15)); label('B', on ? '보이지 않던 짝별' : '', b, scr2(b, D.rB) + 15); label('bary', on ? '질량 중심' : '', V3(), 24, true); label('ea', '지구', e, -scr2(e, .36) - 13); label('va', Math.abs(v) < 2 ? '옆으로 움직임' : v > 0 ? '멀어짐' : '다가옴', arrA.tip || a, -side(arrA, a) * 13, true);
 }
 function renderObs() { const F = alF(S.obs); U(obS, 'uB', Math.pow(F, .8)); label('alg', '알골', OB.position, 34); label('per', '페르세우스자리', V3(OB.position.x + .115 * OK, OB.position.y + .17 * OK, 0), 0, true); }
 function skyPlot() { const { g, w, h } = ctx2('#c2'), v = D.v, s = D.s, n = Math.sin(s.tilt * Math.PI / 180), R = v.al > 24 ? 60 : v.al > 6 ? 24 : v.al > 1.5 ? 6 : 1.5, k = (Math.min(h, w) / 2 - 10) / R, cx = w / 2, cy = h / 2;
@@ -625,7 +698,8 @@ const labs = {}; function label(id, text, pos, dy = 0, dim = false) { let e = la
 const orbPos = (ph, d) => plane.localToWorld(V3(Math.cos(TAU * ph) * d, Math.sin(TAU * ph) * d, 0)), tan = ph => V3(-Math.sin(TAU * ph), Math.cos(TAU * ph), 0).applyQuaternion(plane.quaternion);
 let qHold = 3, last = 0, time = 0, slow = 0, frames = 0, spent = 0;
 function step(dt) {
-  const s = dt * S.speed; if (S.tab === 'algol') { if (S.play && !drag) { S.obs += s * .4; if (S.obs > DAYS) S.obs = 0; touch(); } return; } if (!S.play || KEY() === 'ml' || (drag && drag.k !== 'cam' && drag.k !== 'tilt')) return;
+  const s = dt * S.speed; if (S.tab === 'algol') { if (S.play && !drag) { S.obs += s * .4; if (S.obs > DAYS) S.obs = 0; touch(); } return; }
+  if (S.tab === 'cover') { if (S.play && !drag) { const L = reach(); S.cov.x += s * 1.6; if (S.cov.x > L) S.cov.x = -L; touch(); } return; } if (S.tab === 'curve') { if (S.play && !drag) { S.cur.t += s * 1.3; if (S.cur.t > SPAN) S.cur.t = 0; touch(); } return; } if (!S.play || KEY() === 'ml' || (drag && drag.k !== 'cam' && drag.k !== 'tilt')) return;
   if (S.tab === 'ecl' && D.e.hits) { // 식이 일어나는 동안은 천천히, 아주 짧은 식도 건너뛰지 않게
     let left = s; const w = Math.min(.24, D.e.hOut * 1.15), rin = 2 * w / Math.max(4.2, 2 * w * 15), rout = 1 / 11; for (let i = 0; i < 6 && left > 1e-9; i++) { const u = ((S.ph + .25) % .5 + .5) % .5 - .25, inn = u >= -w - 1e-9 && u < w - 1e-9, end = inn ? w : u < -w ? -w : .5 - w, rate = inn ? rin : rout, need = (end - u) / rate; if (need > left) { S.ph += rate * left; left = 0; } else { S.ph += end - u + 1e-8; left -= need; } } S.ph = clampPh(S.ph); return; }
   S.ph = clampPh(S.ph + s / (KEY() === 'vis' ? 14 : KEY() === 'calc' ? clamp(5 + S.Pd * .25, 5, 20) : 11));
@@ -642,8 +716,8 @@ const glow = (T, R) => clamp(.62 + .16 * Math.log10(P.lum(R, T)), .3, .95);
 function render() {
   const k = KEY(), bin = BIN(), ks = 1 - Math.pow(.0015, 1 / 60); C.az += (C.taz - C.az) * ks; C.el += (C.tel - C.el) * ks; C.r += (C.tr - C.r) * ks; C.t.lerp(C.tt, ks); cam.position.copy(camPos()); cam.lookAt(C.t); cam.updateMatrixWorld();
   const s = D.s, th = bin ? s.tilt * Math.PI / 180 : 0, u = V3(Math.cos(th), -Math.sin(th), 0), w = V3(0, 0, -1), n = V3().crossVectors(u, w); plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(u, w, n)); plane.updateMatrixWorld(true);
-  const ml = k === 'ml', al = k === 'algol', on = !ml && !al; ML.visible = ml; OB.visible = al; pts.visible = !al; mlStars.forEach(q => q.show(ml)); A.show(on); B.show(on); for (const o of [orbA, orbB, bary]) o.visible = on; for (const o of [wavA, wavB]) o.visible = k === 'spec'; rodA.visible = rodB.visible = false; arrA.show(false); arrB.show(false); beam.visible = k === 'ecl' || k === 'vis'; earth.visible = bin && !S.earthView; handle.visible = arc.visible = bin && !S.earthView;
-  if (ml) renderML(); else if (al) renderObs(); else {
+  const ml = k === 'ml', al = k === 'algol', cv2 = k === 'cover', cu = k === 'curve', on = !ml && !al; ML.visible = ml; OB.visible = al; pts.visible = !al; mlStars.forEach(q => q.show(ml)); A.show(on); B.show(on); for (const o of [orbA, orbB, bary]) o.visible = on && !cv2; for (const o of [wavA, wavB]) o.visible = k === 'spec' || cu && o === wavA; if (cu) bary.visible = S.cur.show; rodA.visible = rodB.visible = false; arrA.show(false); arrB.show(false); beam.visible = k === 'ecl' || k === 'vis'; earth.visible = bin && !S.earthView; handle.visible = arc.visible = bin && !S.earthView;
+  if (ml) renderML(); else if (al) renderObs(); else if (cv2) renderCover(); else if (cu) renderCurve(); else {
     const ph = S.ph, a = orbPos(ph, D.dA), b = orbPos(ph + .5, D.dB), sA = bin ? { R: s.RA, T: s.TA } : D.sA, sB = bin ? { R: s.RB, T: s.TB } : D.sB; A.set(a, D.rA, sA.T, time, glow(sA.T, sA.R)); B.set(b, D.rB, sB.T, time + 40, glow(sB.T, sB.R));
     const W1 = .010 + C.r * .0010; for (const [o, d, p] of [[orbA, D.dA, ph], [orbB, D.dB, ph + .5]]) { U(o, 'uD', d); U(o, 'uH', TAU * p); U(o, 'uW', Math.min(W1, d * .3)); }
     if (k === 'spec' || k === 'calc') { const va = bin ? D.sp.vA : S.vA, vb = bin ? D.sp.vB : S.vB, L = v => clamp(v / 42, 0, 3.6), ta = tan(ph), tb = tan(ph + .5), vp = (r, p, t) => bin ? r.tip || p : (r.tip || p).clone().addScaledVector(t, 40 / Math.max(8, scr2(V3(), 1)) + .3); arrA.set(a.clone().addScaledVector(ta, D.rA), ta, L(va), .035); arrB.set(b.clone().addScaledVector(tb, D.rB), tb, L(vb), .035); label('va', L(va) > .05 ? (bin ? '' : 'v₁ ') + f(va) + ' km/s' : '', vp(arrA, a, ta), bin ? -side(arrA, a) * 13 : 0, true); label('vb', L(vb) > .05 ? (bin ? '' : 'v₂ ') + f(vb) + ' km/s' : '', vp(arrB, b, tb), bin ? -side(arrB, b) * 13 : 0, true); }
