@@ -8,6 +8,7 @@
 
 - [케플러 궤도](https://eisteo.github.io/space-3d/kepler.html): I 우주 탐사와 행성계 22~27쪽
 - [외계 행성 탐사](https://eisteo.github.io/space-3d/exoplanet.html): I 우주 탐사와 행성계 34~38쪽
+- [별까지의 거리 재기](https://eisteo.github.io/space-3d/distance.html): II 태양과 별의 관측 54~57쪽, III 은하와 우주 82~84쪽
 - [별자리](https://eisteo.github.io/space-3d/stars.html): II 태양과 별의 관측 58~61쪽
 - [쌍성 관측소](https://eisteo.github.io/space-3d/binary.html): II 태양과 별의 관측 62~66쪽
 - [은하의 중심 찾기](https://eisteo.github.io/space-3d/clusters.html): III 은하와 우주 85~87쪽

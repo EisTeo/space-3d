@@ -11,6 +11,8 @@
 - 나선팔의 자리: Reid et al. 2019 / 은하 중심까지의 거리: GRAVITY Collaboration 2019 / 팔 무늬의 회전: Dias et al. 2019
 - 알골: Baron et al. 2012, Zavala et al. 2010
 - 마차부자리 베타: Southworth et al. 2007 / 바너드별: Anderson & Francis 2012 (XHIP)
+- 별까지의 거리 재기의 성단: 미래엔 행성우주과학 83쪽 표(WEBDA), van Leeuwen 2007, Gaia Collaboration 2017
+- 세페이드 변광성: Leavitt & Pickering 1912, Benedict et al. 2007, Templeton et al. 2011, Massey et al. 2006
 - 외계 행성 HD 209458 b, 페가수스자리 51 b: NASA Exoplanet Archive
 - 행성, 소행성, 혜성의 궤도: NASA/JPL Solar System Dynamics
 각 자료의 '자료 출처' 화면에 더 자세한 설명과, 보기 좋게 꾸민 부분이 적혀 있습니다.
