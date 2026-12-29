@@ -777,7 +777,7 @@ function step(dt) {
   else S.ph = clampPh(S.ph + s / (S.tab === 'rv' ? 9 : clamp(9 * Math.pow(S.a, .4), 4, 24)));
 }
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0), raw = now - last; last = now; if (document.hidden) return; if (dirty) refresh(); time += dt; step(dt);
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0), raw = now - last; last = now; if (document.hidden || document.body.classList.contains('quizon')) return; if (dirty) refresh(); time += dt; step(dt);
   if (autoQ && time > qHold && raw < 250) { frames++; spent += raw; // 화면을 처음 열 때의 짧은 멈춤은 느린 PC로 보지 않는다
     if (frames === 50) { if (spent / 50 > 40 && ql > 0) setQ(ql - 1); frames = spent = 0; } }
   render();
@@ -819,5 +819,156 @@ derive(); setTab('dop'); setQ(2); C.az = C.taz; C.el = C.tel; C.r = C.tr;
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(frame));
 })();
 if (location.protocol === 'file:') document.getElementById('exit').href = 'https://eisteo.github.io/space-3d/'; // 파일로 열었을 때는 웹의 첫 화면으로
-</script>
+</script><script>(() => {
+// 확인 문제: 보기를 하나씩 판단하고, 틀린 곳을 찾아 고치며 교과 내용을 되새긴다. (일곱 자료가 함께 쓰는 틀)
+// 문제: { k 짧은 이름, q 발문, fig 자료(HTML), note 단서, s 보기 목록, c 선지(자료 문제의 ㄱㄴㄷ 조합) }
+// 보기: { t 글, h 도움말, w 까닭 }  글에서 | 는 누를 수 있는 토막, [틀린 말=>맞는 말;다른 말] 은 고칠 곳. 고칠 곳이 없으면 옳은 보기.
+const NO = '①②③④⑤', KO = 'ㄱㄴㄷ';
+const parse = t => { const c = t.split('|').map(x => x.trim()); let bad = -1, pre = '', old = '', good = '', post = '', alt = [];
+  c.forEach((x, i) => { const m = x.match(/^(.*?)\[(.+?)=>(.+?)\](.*)$/); if (!m) return; bad = i; [, pre, old, , post] = m; alt = m[3].split(';'); good = alt[0]; c[i] = pre + old + post; });
+  const join = f => c.map((x, i) => i === bad ? pre + f + post : x).join(' ');
+  return { c, bad, pre, post, old, good, alt, ok: bad < 0, was: join(old), now: join(good), mark: join(`<s>${old}</s> <b>${good}</b>`), blank: join('<i class="qz-gap"></i>') }; };
+const answer = p => { const g = p.s.map((x, i) => parse(x.t).ok ? i : -1).filter(i => i >= 0); return p.c ? p.c.indexOf(g.map(i => KO[i]).join('')) : g[0]; };
+// 보기로 줄 말의 차례: 글자에서 정해지므로 열 때마다 같고, 맞는 말이 늘 같은 자리에 오지 않는다
+const mix = a => { const h = s => [...s].reduce((n, x) => (n * 31 + x.codePointAt(0)) % 9973, 7); return [...a].sort((x, y) => h(x) - h(y)); };
+
+const CSS = `
+#quiz{position:fixed;inset:0;top:calc(54px + env(safe-area-inset-top));z-index:8;background:#070b14;color:#f1ede4;display:grid;grid-template-rows:auto minmax(0,1fr);padding:4px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:10px;font-size:17px;line-height:1.5;word-break:keep-all;--qa:#ffb57d;--qg:#7fe0a8;--ql:rgba(214,226,255,.18);--qd:#b3bccd}
+#quiz[hidden]{display:none!important}#quiz p{margin:0;font-size:inherit;color:inherit;line-height:inherit;max-width:none;text-shadow:none}
+#quiz button{min-height:46px;border-radius:12px;color:inherit;font-size:16px;touch-action:manipulation}
+#quiz sup,#quiz sub{font-size:.72em;line-height:0}
+.qz-no{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}.qz-no button{flex:none;padding:0 14px;border:1px solid var(--ql);white-space:nowrap}#quiz .qz-no button[aria-pressed=true]{background:var(--qa);border-color:var(--qa);color:#1b1410;font-weight:700}.qz-no .fin::after{content:"✓";margin-left:6px;color:var(--qg);font-weight:700}.qz-no .fin[aria-pressed=true]::after{color:#1b1410}
+.qz-body{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:18px;min-height:0}
+.qz-l,.qz-r{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(214,226,255,.3) transparent;touch-action:pan-y}
+.qz-l{padding:2px 6px 8px 4px}.qz-q{font-size:18px!important;font-weight:700}.qz-note{color:var(--qd)!important;font-size:15px!important}
+.qz-fig{margin:8px 0 6px}.qz-fig svg{display:block;width:100%;max-height:min(42vh,360px)}.qz-fig table{border-collapse:collapse;margin:6px auto;min-width:min(100%,460px);font-variant-numeric:tabular-nums}.qz-fig th,.qz-fig td{border:1px solid var(--ql);padding:6px 14px;text-align:center;font-weight:400}.qz-fig th{background:rgba(190,210,255,.09);color:#d5dcea}
+.qz-s{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}#quiz .qz-s button{display:grid;grid-template-columns:1.5em 1fr 1.4em;gap:6px;width:100%;text-align:left;padding:8px 12px;border:1px solid var(--ql);align-items:start;line-height:1.5;font-size:17px;font-weight:400}#quiz .qz-s button[aria-current=true]{border-color:var(--qa);background:rgba(255,181,125,.1)}
+#quiz s{color:#ff9d8e;text-decoration-thickness:2px}#quiz .qz-s b,.qz-say b{color:var(--qg);font-weight:700}.qz-s em{font-style:normal;font-weight:700;color:var(--qg);text-align:right}
+.qz-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#quiz .qz-c button{flex:1 1 auto;padding:0 12px;border:1px solid var(--ql);white-space:nowrap}#quiz .qz-c button:disabled{opacity:1;color:var(--qd);cursor:default}#quiz .qz-c button.hit:disabled{background:var(--qg);border-color:var(--qg);color:#0c1a13;font-weight:700}
+.qz-r{border-left:1px solid var(--ql);padding:2px 4px 8px 20px}.qz-ask{color:var(--qd)!important;font-size:16px!important}.qz-say{font-size:20px!important;line-height:1.6!important;margin:6px 0 16px!important}.qz-gap{display:inline-block;width:4.6em;height:1.25em;vertical-align:-.25em;border-bottom:2px solid var(--qa);background:rgba(255,181,125,.12)}
+.qz-b{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}#quiz .qz-b button{flex:1 1 40%;padding:8px 14px;border:1px solid rgba(214,226,255,.34);background:rgba(190,210,255,.08);line-height:1.35;font-size:17px}#quiz .qz-b button.go{background:var(--qa);border-color:var(--qa);color:#1b1410;font-weight:700}#quiz .qz-t{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}#quiz .qz-t button{padding:8px 12px;border:1px dashed rgba(255,181,125,.75);font-size:18px;text-align:left;line-height:1.4}#quiz .qz-t button[disabled]{border:1px solid transparent;color:var(--qd);opacity:1}
+.qz-hint{color:var(--qa)!important;margin:10px 0!important}#quiz .qz-h{color:#b9d0ff;text-decoration:underline;text-underline-offset:4px;padding:0 6px 0 0}.qz-why{margin:0 0 14px!important}
+.qz-end{border-top:1px solid var(--ql);margin-top:16px;padding-top:14px}.qz-end strong{color:var(--qg);font-size:20px}
+.qz-sum{overflow-y:auto;grid-column:1/-1;touch-action:pan-y;padding:4px 6px 20px}.qz-sum h2{font-size:22px;margin:0 0 4px}.qz-sum>p{color:var(--qd)!important}.qz-sum ol{list-style:none;padding:0;margin:14px 0 0;columns:2;column-gap:36px}.qz-sum li{break-inside:avoid;padding:0 0 18px}.qz-sum h3{font-size:16px;color:var(--qa);margin:0 0 4px}.qz-sum ul{padding-left:20px;margin:0}.qz-sum ul li{padding:0 0 5px;break-inside:auto;font-size:16px}
+.quizon #top,.quizon header{opacity:1!important;visibility:visible!important;z-index:9;background:#070b14}.quizon #exit{z-index:10}.quizon .tools,.quizon #rotate~#toast{visibility:hidden}
+.quizon :is(#cons,#modes,#tabs) button:not(.qz)[aria-pressed=true],.quizon :is(#cons,#modes,#tabs) button:not(.qz)[aria-selected=true]{color:var(--dim,#aab4c8)!important;font-weight:400!important;background:none!important}.quizon :is(#cons,#modes,#tabs) button:not(.qz)::after{display:none!important}
+@media(max-width:1120px){.qz-no button{padding:0 11px!important;font-size:15px!important}.qz-say{font-size:18.5px!important}.qz-r{padding-left:14px}.qz-body{gap:12px}#quiz .qz-s button{padding:7px 10px;font-size:16px}.qz-q{font-size:17px!important}}
+@media(max-height:780px){.qz-fig svg{max-height:37vh}.qz-s{gap:5px}}
+`;
+
+function quiz({ items, nav, lock = () => {} }) {
+  const $ = s => document.querySelector(s), make = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
+  const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
+  const P = items.map(p => ({ ...p, v: p.s.map(x => ({ ...x, ...parse(x.t) })), ans: answer(p) }));
+  const fresh = p => { p.w = p.v.map(() => ({ f: 'judge', hint: false, off: [] })); p.i = 0; p.end = !!p.c ? false : null; p.miss = false; }; P.forEach(fresh);
+  const seen = p => p.w.every(x => x.f === 'done'), fin = p => seen(p) && p.end !== false, key = (p, i) => p.c ? KO[i] + '.' : NO[i];
+  let n = 0;
+  const root = make('section', '', '<div class="qz-no" role="group" aria-label="문제 고르기"></div><div class="qz-body"></div>'); root.id = 'quiz'; root.hidden = true; root.setAttribute('aria-label', '확인 문제'); document.body.append(root);
+  const bar = root.firstChild, body = root.lastChild, tab = make('button', 'qz', '확인 문제'); tab.type = 'button'; tab.setAttribute('aria-pressed', 'false'); $(nav).append(tab);
+
+  function left(p) {
+    const all = seen(p);
+    return `<div class="qz-l"><p class="qz-q">${n + 1}. ${p.q}</p>${p.note ? `<p class="qz-note">${p.note}</p>` : ''}${p.fig ? `<div class="qz-fig">${p.fig}</div>` : ''}<ul class="qz-s">${p.v.map((x, i) => { const d = p.w[i].f === 'done'; return `<li><button data-i="${i}" aria-current="${i === p.i && !fin(p)}"><span>${key(p, i)}</span><span>${d ? x.ok ? x.now : x.mark : x.was}</span><em>${d ? x.ok ? '○' : '✓' : ''}</em></button></li>`; }).join('')}</ul>`
+      + (p.c ? `<div class="qz-c">${p.c.map((x, i) => `<button data-c="${i}" ${all && !p.end ? '' : 'disabled'} class="${p.end && i === p.ans ? 'hit' : ''}">${NO[i]} ${[...x].join(', ')}</button>`).join('')}</div>` : '') + '</div>';
+  }
+  function right(p) {
+    const x = p.v[p.i], w = p.w[p.i], all = seen(p), help = w.hint ? `<p class="qz-hint">${w.msg ? w.msg + ' ' : ''}${x.h}</p>` : '<button class="qz-h" data-do="hint">도움말</button>'; let h = '';
+    if (w.f === 'judge') h = `<p class="qz-ask">${key(p, p.i)} 이 보기는 옳은가요?</p><p class="qz-say">${x.was}</p><div class="qz-b"><button data-do="yes">옳다</button><button data-do="no">고칠 곳이 있다</button></div>${help}`;
+    if (w.f === 'find') h = `<p class="qz-ask">${key(p, p.i)} 어디를 고쳐야 할까요? 그 부분을 누르세요.</p><div class="qz-t">${x.c.map((t, i) => `<button data-t="${i}" ${w.off.includes(i) ? 'disabled' : ''}>${t}</button>`).join('')}</div>${help}`;
+    if (w.f === 'fix') h = `<p class="qz-ask">${key(p, p.i)} 빈 곳에 알맞은 말은 무엇일까요?</p><p class="qz-say">${x.blank}</p><div class="qz-b">${mix([x.old, ...x.alt]).map(t => `<button data-a="${t}">${t}</button>`).join('')}</div>${help}`;
+    if (w.f === 'done') { const nx = p.w.findIndex(y => y.f !== 'done'); h = `<p class="qz-ask">${key(p, p.i)} ${x.ok ? '옳은 설명입니다.' : '이렇게 고치면 옳은 설명이 됩니다.'}</p><p class="qz-say">${x.ok ? x.now : x.mark}</p><p class="qz-why">${x.w}</p>${nx >= 0 ? `<div class="qz-b"><button class="go" data-do="next">다음 보기 살펴보기</button></div>` : ''}`; }
+    if (all && p.end === false) h += `<div class="qz-end"><p>보기를 모두 살펴보았습니다. 처음부터 옳았던 보기만 고른 것은 몇 번인가요? 왼쪽 아래에서 고르세요.</p>${p.miss ? '<p class="qz-hint">다시 살펴보세요. ○ 표시가 있는 보기가 처음부터 옳았던 보기입니다.</p>' : ''}</div>`;
+    if (fin(p)) h += `<div class="qz-end"><p><strong>정답 ${NO[p.ans]}</strong></p><p>왼쪽의 보기를 고친 말로 처음부터 다시 읽어 보세요.</p><div class="qz-b"><button data-do="again">다시 풀기</button><button class="go" data-do="go">${n < P.length - 1 ? '다음 문제' : '전체 정리 보기'}</button></div></div>`;
+    return `<div class="qz-r" aria-live="polite">${h}</div>`;
+  }
+  const sum = () => { const d = P.filter(fin); return `<div class="qz-sum"><h2>전체 정리</h2><p>${d.length === P.length ? '모든 문제를 살펴보았습니다. 바르게 고친 내용을 천천히 다시 읽어 보세요.' : d.length ? `${P.length}문제 가운데 ${d.length}문제를 마쳤습니다. 마친 문제의 내용이 여기에 모입니다.` : '문제를 마치면 바르게 고친 내용이 여기에 모입니다.'}</p><ol>${d.map(p => `<li><h3>${P.indexOf(p) + 1}. ${p.k}</h3><ul>${p.v.map(x => `<li>${p.c ? x.w : x.now}</li>`).join('')}</ul></li>`).join('')}</ol></div>`; };
+  function draw(top) {
+    const L = body.querySelector('.qz-l'), y = L && !top ? L.scrollTop : 0;
+    bar.innerHTML = P.map((p, i) => `<button data-n="${i}" aria-pressed="${i === n}" class="${fin(p) ? 'fin' : ''}">${i + 1} ${p.k}</button>`).join('') + `<button data-n="${P.length}" aria-pressed="${n === P.length}">전체 정리</button>`;
+    body.innerHTML = n === P.length ? sum() : left(P[n]) + right(P[n]); const N = body.querySelector('.qz-l'); if (N) N.scrollTop = y; tab.classList.toggle('fin', P.every(fin));
+  }
+  bar.onclick = e => { const b = e.target.closest('[data-n]'); if (b) { n = +b.dataset.n; draw(true); } };
+  body.onclick = e => {
+    const b = e.target.closest('button'), p = P[n]; if (!b || !p) return; const x = p.v[p.i], w = p.w[p.i], d = b.dataset, slip = m => { w.hint = true; w.msg = m; }, to = f => { w.f = f; w.hint = false; w.msg = ''; };
+    if (d.i) p.i = +d.i;
+    else if (d.do === 'hint') w.hint = true;
+    else if (d.do === 'yes') x.ok ? to('done') : slip('다시 읽어 보세요.');
+    else if (d.do === 'no') x.ok ? slip('고칠 곳이 없는지 다시 읽어 보세요.') : to('find');
+    else if (d.t) { if (+d.t === x.bad) to('fix'); else { w.off.push(+d.t); slip('그 부분은 그대로 두고 다른 곳을 고쳐 보세요.'); } }
+    else if (d.a != null) d.a === x.good ? to('done') : slip(d.a === x.old ? '처음에 있던 말입니다.' : '다시 생각해 보세요.');
+    else if (d.do === 'next') { const k = p.w.map((y, i) => y.f === 'done' ? -1 : i).filter(i => i >= 0); p.i = k.find(i => i > p.i) ?? k[0]; }
+    else if (d.c) { if (+d.c === p.ans) { p.end = true; p.miss = false; } else p.miss = true; }
+    else if (d.do === 'again') fresh(p);
+    else if (d.do === 'go') { n++; return draw(true); }
+    draw();
+  };
+  function open() { if (!root.hidden) return; if (document.body.classList.contains('intro')) $('#predict .main')?.click(); root.hidden = false; document.body.classList.add('quizon'); tab.setAttribute('aria-pressed', 'true'); tab.setAttribute('aria-selected', 'true'); lock(true); draw(true); }
+  function close() { if (root.hidden) return; root.hidden = true; document.body.classList.remove('quizon'); tab.setAttribute('aria-pressed', 'false'); tab.setAttribute('aria-selected', 'false'); lock(false); }
+  tab.addEventListener('click', e => { e.stopPropagation(); open(); });
+  $(nav).addEventListener('click', e => { const b = e.target.closest('button'); if (b && b !== tab) close(); }, true);
+  root.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { close(); tab.focus(); } });
+  new MutationObserver(() => { if (!root.hidden && tab.getAttribute('aria-pressed') !== 'true') tab.setAttribute('aria-pressed', 'true'); }).observe(tab, { attributes: true, attributeFilter: ['aria-pressed'] }); // 주제를 바꾸는 움직임이 늦게 끝나도 표시를 지킨다
+  const pre = $('#predict'); if (pre) { const b = make('button', '', '확인 문제'); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); open(); }); pre.append(b); }
+  if (location.hash === '#quiz') setTimeout(open, 600);
+  return { open, close };
+}
+
+// ───────── 자료 그림 도구 ─────────
+const C = { tx: '#dfe6f3', dim: '#9fabc2', line: '#8d9ab3', grid: 'rgba(190,205,235,.14)', a: '#ffb57d', b: '#8ec5ff', g: '#7fe0a8', r: '#ff8d7c' };
+const svg = (w, h, x, label) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" font-family="inherit" font-size="15.5" fill="${C.tx}">${x}</svg>`;
+const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.e ? 'end' : o.s ? 'start' : 'middle'}" ${o.c ? `fill="${o.c}"` : ''} ${o.z ? `font-size="${o.z === 13 ? 14.5 : o.z}"` : ''} ${o.b ? 'font-weight="700"' : ''} ${o.r ? `transform="rotate(${o.r} ${x} ${y})"` : ''}>${t}</text>`;
+const Ln = (a, b, c, d, o = {}) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${o.c || C.line}" stroke-width="${o.w || 1.5}" ${o.d ? `stroke-dasharray="${o.d}"` : ''}/>`;
+const Pl = (p, o = {}) => `<polyline points="${p.map(q => q.map(v => +v.toFixed(1)).join(',')).join(' ')}" fill="${o.f || 'none'}" stroke="${o.c || C.a}" stroke-width="${o.w ?? 2.5}" stroke-linejoin="round" ${o.d ? `stroke-dasharray="${o.d}"` : ''}/>`;
+const Ci = (x, y, r, o = {}) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${o.f || C.a}" ${o.c ? `stroke="${o.c}" stroke-width="${o.w || 1.5}"` : ''} ${o.d ? `stroke-dasharray="${o.d}"` : ''}/>`;
+const Ar = (a, b, c, d, o = {}) => { const g = Math.atan2(d - b, c - a), k = o.k || 9, f = q => [c - k * Math.cos(g + q), d - k * Math.sin(g + q)]; return Ln(a, b, c - k * .7 * Math.cos(g), d - k * .7 * Math.sin(g), { w: 2, ...o }) + `<polygon points="${[[c, d], f(.42), f(-.42)].map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${o.c || C.line}"/>`; };
+const Ax = (x0, y0, x1, y1) => Ln(x0, y0, x1, y0) + Ln(x0, y0, x0, y1); // 왼쪽 아래 (x0,y0) 에서 오른쪽 x1, 위 y1
+const tab = (h, r) => `<table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(q => `<tr>${q.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const seq = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
+
+
+const ASK = '이에 대한 설명으로 옳은 것만을 <span style="white-space:nowrap">&lt;보기&gt;에서</span> 있는 대로 고른 것은?';
+// 확인 문제: 외계 행성계 탐사 (미래엔 행성우주과학 34~38쪽)
+const PI2 = Math.PI * 2;
+const figRV = () => { const X = t => 90 + t * 520, Y = v => 130 - v * 85; return svg(660, 262, Ax(90, 230, 640, 22) + Ln(90, 130, 618, 130, { d: '5 5', w: 1 }) + Pl(seq(80, t => [X(t), Y(Math.sin(t * PI2))]))
+  + [[0, 't₁'], [.25, 't₂'], [.5, 't₃'], [.75, 't₄'], [1, 't₅']].map(([t, n]) => Ln(X(t), Y(Math.sin(t * PI2)), X(t), 230, { d: '3 4', w: 1 }) + Ci(X(t), Y(Math.sin(t * PI2)), 5) + T(X(t), 250, n, { z: 16 })).join('') + T(78, 50, '(+)', { e: 1 }) + T(78, 135, '0', { e: 1 }) + T(78, 220, '(−)', { e: 1 }) + T(22, 130, '시선 속도', { r: -90, c: C.dim }) + T(655, 134, '시간', { e: 1, c: C.dim }), '중심별의 시선 속도가 시간에 따라 물결 모양으로 변하는 그래프'); };
+const figTransit = () => { const one = (y, name, dep, per, col) => { const X = d => 110 + d * 32, top = y, D = dep * 62; const p = [[X(0), top]]; for (let d = 2; d < 16; d += per) p.push([X(d - .28), top], [X(d - .14), top + D], [X(d + .14), top + D], [X(d + .28), top]); p.push([X(16), top]);
+  return Ax(110, y + 80, 640, y - 22) + Pl(p, { c: col }) + T(100, y + 5, '100', { e: 1, z: 13 }) + Ln(106, y + 62, 114, y + 62) + T(100, y + 67, '99', { e: 1, z: 13 }) + T(622, y - 8, name, { b: 1, c: col, e: 1 }); };
+  return svg(660, 262, one(32, '행성 A를 거느린 별', 1, 4, C.a) + one(152, '행성 B를 거느린 별', .25, 8, C.b) + [0, 4, 8, 12].map(d => T(110 + d * 32, 250, d, { z: 13 })).join('') + T(640, 250, '시간(일)', { e: 1, c: C.dim }) + T(26, 130, '밝기(%)', { r: -90, c: C.dim }), '행성 A는 4일마다 1 %, 행성 B는 8일마다 0.25 % 별빛을 가리는 밝기 변화 그래프'); };
+const figLens = () => { const f = x => 165 * Math.exp(-(((x - .5) / .13) ** 2)) + 62 * Math.exp(-(((x - .7) / .014) ** 2)), X = x => 90 + x * 540; return svg(660, 250, Ax(90, 220, 640, 18) + Pl(seq(240, x => [X(x), 200 - f(x)])) + T(X(.5) - 52, 48, '㉠', { z: 19, b: 1 }) + T(X(.7) + 4, 100, '㉡', { z: 19, b: 1 }) + T(40, 122, '별 A의 밝기', { r: -90, c: C.dim }) + T(640, 240, '시간', { e: 1, c: C.dim }), '별 A의 밝기가 크게 한 번 밝아지고, 그 옆에서 짧게 한 번 더 밝아지는 그래프'); };
+const figHZ = () => { const X = a => 100 + (Math.log10(a) + 1) / 2.3 * 530, Y = m => 212 - (m - .3) / 1.5 * 180, s = m => Math.sqrt(m ** 3.5), up = seq(30, t => { const m = .3 + t * 1.5; return [X(.95 * s(m)), Y(m)]; }), dn = seq(30, t => { const m = 1.8 - t * 1.5; return [X(1.37 * s(m)), Y(m)]; });
+  return svg(660, 266, Pl([...up, ...dn], { f: 'rgba(127,224,168,.28)', c: C.g, w: 1 }) + Ax(100, 222, 640, 14) + [.1, .3, 1, 3, 10].map(a => Ln(X(a), 222, X(a), 227) + T(X(a), 243, a, { z: 13 })).join('') + [.5, 1, 1.5].map(m => Ln(95, Y(m), 100, Y(m)) + T(90, Y(m) + 5, m, { e: 1, z: 13 })).join('') + T(X(3.4), Y(1.45), '생명 가능 지대', { c: C.g, s: 1 })
+    + [['㉠', .5, .34], ['㉡', 1, .4], ['㉢', 1.5, 2.3]].map(([n, m, a]) => Ci(X(a), Y(m), 6, { f: '#fff' }) + T(X(a) - 18, Y(m) + 6, n, { z: 17, b: 1 })).join('') + T(34, 118, '중심별의 질량(태양=1)', { r: -90, c: C.dim }) + T(640, 258, '중심별로부터의 거리(AU)', { e: 1, c: C.dim }), '중심별의 질량이 클수록 생명 가능 지대가 멀고 넓어지는 그림. ㉠과 ㉢은 지대 안, ㉡은 지대보다 안쪽에 있다'); };
+const QUIZ = [
+  { k: '시선 속도', q: '중심별의 시선 속도 변화를 이용한 외계 행성계 탐사에 대한 설명으로 옳은 것은?', s: [
+    { t: '행성의 질량이 클수록 | 중심별의 파장 변화가 | [작다=>크다].', h: '무거운 행성과 가벼운 행성 가운데 어느 쪽이 별을 더 크게 흔들까요?', w: '행성의 질량이 클수록 중심별이 질량 중심에서 멀리 떨어져 돌아 더 빠르게 움직입니다. 그래서 이 방법은 질량이 큰 행성을 찾는 데 알맞습니다.' },
+    { t: '별이 지구에 가까워지면 | 흡수선의 파장이 | [길어진다=>짧아진다;변하지 않는다].', h: '다가오는 구급차의 소리는 파장이 어떻게 되는지 떠올려 보세요.', w: '도플러 효과 때문에 별이 가까워지면 흡수선의 파장이 짧아지고, 멀어지면 길어집니다.' },
+    { t: '중심별과 행성은 | [중심별의 중심을=>두 천체의 질량 중심을;행성의 중심을] | 기준으로 함께 돈다.', h: '행성만 돈다면 별의 시선 속도는 변하지 않을 것입니다.', w: '중력으로 묶인 두 천체는 질량 중심 주위를 함께 돕니다. 별도 조금 움직이므로 별의 시선 속도가 변합니다.' },
+    { t: '중심별과 행성이 질량 중심을 한 바퀴 도는 데 걸리는 시간은 같다.', h: '두 천체는 항상 질량 중심을 사이에 두고 반대편에 있어야 합니다.', w: '두 천체는 늘 질량 중심의 반대편에 있으므로 공전 주기가 같습니다. 그래서 별의 시선 속도가 변하는 주기가 곧 행성의 공전 주기입니다.' },
+    { t: '공전 궤도면이 시선 방향에 수직이어도 | 별의 시선 속도 변화가 | [나타난다=>나타나지 않는다].', h: '별이 옆으로만 움직인다면 지구와의 거리가 가까워지거나 멀어질까요?', w: '공전 궤도면이 시선 방향에 수직이면 별은 지구 쪽으로 다가오거나 멀어지지 않습니다. 그래서 흡수선의 파장이 변하지 않습니다.' }] },
+  { k: '속도 곡선', q: '그림은 외계 행성을 거느린 어느 중심별의 시선 속도를 시간에 따라 나타낸 것이다. ' + ASK, note: '(단, 시선 속도는 멀어질 때 (+)이고, 공전 궤도면은 시선 방향과 나란하다.)', fig: figRV(), c: ['ㄱ', 'ㄴ', 'ㄱㄷ', 'ㄴㄷ', 'ㄱㄴㄷ'], s: [
+    { t: 't₂일 때 | 별의 흡수선 파장은 | 원래 파장보다 [짧다=>길다].', h: 't₂에서 시선 속도의 부호를 그래프에서 읽어 보세요. 별은 가까워지고 있나요, 멀어지고 있나요?', w: '시선 속도가 (+)이면 별이 멀어지는 때이므로 흡수선의 파장이 원래보다 길어집니다(적색 편이).' },
+    { t: 't₄일 때 행성은 지구에서 멀어지고 있다.', h: '별과 행성은 질량 중심의 반대편에서 서로 반대 방향으로 움직입니다.', w: '별과 행성은 서로 반대 방향으로 움직입니다. 별이 지구로 가까워질 때 행성은 지구에서 멀어집니다.' },
+    { t: '행성의 질량이 더 크면 별의 시선 속도가 변하는 폭도 더 크다.', h: '무거운 행성일수록 질량 중심은 별에서 멀어집니다.', w: '다른 조건이 같을 때 행성의 질량이 클수록 별의 공전 속도가 빨라져 시선 속도가 더 크게 변합니다.' }] },
+  { k: '식현상', q: '그림은 크기가 같은 두 별의 밝기 변화를 나타낸 것이다. 두 별은 각각 행성 A와 B를 거느린다. ' + ASK, fig: figTransit(), c: ['ㄱ', 'ㄷ', 'ㄱㄴ', 'ㄴㄷ', 'ㄱㄴㄷ'], s: [
+    { t: '행성의 공전 주기는 | A가 B보다 | [길다=>짧다].', h: '밝기가 줄어드는 일이 며칠마다 되풀이되는지 두 그래프에서 세어 보세요.', w: '밝기가 줄어드는 간격이 행성의 공전 주기입니다. A는 4일, B는 8일마다 되풀이됩니다.' },
+    { t: '행성의 반지름은 | A가 B의 | [4배이다=>2배이다;16배이다].', h: '줄어든 밝기는 1 %와 0.25 %로 4배 차이입니다. 가리는 넓이는 반지름의 제곱에 비례합니다.', w: '줄어든 밝기는 행성이 가린 넓이에 비례하고, 넓이는 반지름의 제곱에 비례합니다. 밝기 감소가 4배이면 반지름은 2배입니다.' },
+    { t: '두 행성의 공전 궤도면은 시선 방향과 거의 나란하다.', h: '행성이 별 앞을 지나가려면 궤도가 어떻게 놓여 있어야 할까요?', w: '식현상은 행성의 공전 궤도면이 시선 방향과 거의 나란해서 행성이 별 앞을 지날 때만 나타납니다.' }] },
+  { k: '중력 렌즈', q: '그림은 별 B가 멀리 있는 별 A와 지구 사이를 지나는 동안 관측한 별 A의 밝기 변화를 나타낸 것이다. ' + ASK, fig: figLens(), c: ['ㄴ', 'ㄷ', 'ㄱㄴ', 'ㄱㄷ', 'ㄱㄴㄷ'], s: [
+    { t: '㉠은 | 별 B가 | 별 A의 빛을 [가려서=>휘게 해서] | 나타난다.', h: '빛을 가렸다면 별 A는 더 어둡게 보여야 합니다.', w: '별 B의 중력이 별 A의 빛을 휘게 해 별 A가 잠시 더 밝게 보입니다. 이것이 미세 중력 렌즈 현상입니다.' },
+    { t: '㉡은 별 B가 행성을 거느리고 있음을 알려 준다.', h: '별 B만 지나간다면 밝기는 한 번 매끄럽게 밝아졌다가 어두워집니다.', w: '별 B가 행성을 거느리면 행성의 중력 때문에 밝기가 짧게 한 번 더 변합니다. 이 추가적인 밝기 변화로 행성을 찾습니다.' },
+    { t: '㉠과 같은 밝기 변화는 | 별 A에서 | [일정한 주기로 되풀이된다=>거의 되풀이되지 않는다].', h: '별 B는 별 A 둘레를 도는 별이 아니라, 우연히 그 앞을 지나가는 별입니다.', w: '다른 별 앞을 우연히 지날 때만 나타나는 드문 현상이라 되풀이해 관측하기 어렵습니다. 그래서 수많은 별의 밝기를 계속 살펴야 합니다.' }] },
+  { k: '생명 가능 지대', q: '그림은 주계열성인 중심별의 질량에 따른 생명 가능 지대와 행성 ㉠~㉢의 위치를 나타낸 것이다. ' + ASK, fig: figHZ(), c: ['ㄱ', 'ㄷ', 'ㄱㄴ', 'ㄴㄷ', 'ㄱㄴㄷ'], s: [
+    { t: '㉡은 중심별에 너무 가까워 물이 액체 상태로 존재하기 어렵다.', h: '㉡이 생명 가능 지대의 안쪽과 바깥쪽 가운데 어디에 있는지 보세요.', w: '생명 가능 지대보다 중심별에 가까운 행성은 온도가 높아 물이 액체 상태로 존재하기 어렵습니다.' },
+    { t: '생명 가능 지대의 폭은 ㉢의 중심별이 ㉠의 중심별보다 넓다.', h: '질량이 큰 주계열성일수록 광도가 큽니다. 가로축의 눈금 간격이 일정하지 않다는 점에도 주의하세요.', w: '주계열성은 질량이 클수록 광도가 커서 생명 가능 지대가 별에서 멀어지고 폭도 넓어집니다.' },
+    { t: '중심별의 수명은 | ㉢의 중심별이 | ㉠의 중심별보다 [길다=>짧다].', h: '질량이 큰 별은 연료를 빨리 쓸까요, 천천히 쓸까요?', w: '별은 질량이 클수록 수명이 짧습니다. 중심별의 질량이 너무 크면 생명체가 탄생하고 진화할 시간이 부족합니다.' }] },
+  { k: '생명체의 조건', q: '외계 생명체가 존재할 수 있는 조건에 대한 설명으로 옳은 것은?', s: [
+    { t: '생명 가능 지대는 | [산소가=>액체 상태의 물이;얼음이] | 존재할 수 있는 영역이다.', h: '지구의 생명체가 살아가는 데 꼭 필요한 물질과 그 상태를 떠올려 보세요.', w: '생명 가능 지대는 별 주변에서 물이 액체 상태로 존재할 수 있는 영역입니다.' },
+    { t: '생명 가능 지대에 있는 행성에는 | 생명체가 | [반드시 존재한다=>존재하지 않을 수도 있다;존재할 수 없다].', h: '온도가 알맞다는 것 하나로 충분할까요?', w: '물이 액체로 있을 수 있는 거리에 있어도 알맞은 대기, 우주 방사선을 막는 자기장, 오랜 시간 같은 조건이 더 필요합니다.' },
+    { t: '주계열성의 질량이 클수록 | 생명 가능 지대는 | 별[에 가까워진다=>에서 멀어진다].', h: '난로의 불이 세지면 알맞게 따뜻한 자리는 어디로 옮겨 갈까요?', w: '질량이 큰 주계열성은 광도가 크므로 물이 액체로 있을 수 있는 자리가 별에서 더 멉니다.' },
+    { t: '질량이 매우 큰 별의 행성은 | [낮과 밤의 변화가 없어서=>별의 수명이 짧아서;받는 빛이 약해서] | 생명체가 진화하기 어렵다.', h: '질량이 큰 별이 주계열에 머무는 시간을 생각해 보세요.', w: '질량이 큰 별은 수명이 짧아 생명체가 탄생하고 진화할 시간이 충분하지 않습니다.' },
+    { t: '질량이 매우 작은 별의 생명 가능 지대에 있는 행성은 자전이 느려져 낮과 밤의 변화가 없어질 수 있다.', h: '작은 별의 생명 가능 지대는 별에 매우 가까워 별의 중력이 강하게 작용합니다.', w: '질량이 매우 작은 별은 생명 가능 지대가 별에 가깝습니다. 그곳의 행성은 별의 중력 때문에 자전이 느려져 한쪽 면만 별을 향할 수 있습니다.' }] },
+];
+
+quiz({ items: QUIZ, nav: '#tabs' });
+})();</script>
 </body></html>
