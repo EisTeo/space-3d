@@ -331,6 +331,33 @@ header{padding-left:calc(var(--L) + 118px)}#exit{top:5px}#lead{text-shadow:0 0 3
       float rg=abs(rb-1.);c+=vec3(.30,.42,.62)*smoothstep(.014,.004,rg)*.55;
       if(uQ.z>0.){float pr=length(d);c+=vec3(.35,.72,1.)*(smoothstep(.035,.022,pr)+smoothstep(.012,.004,abs(pr-.085))*.9);}gl_FragColor=vec4(c,1.);}` };
 })();
+
+// 손가락으로 끄는 동안만 손가락 위에 뜨는 돋보기. 손가락에 가린 곳을 크게 보여 준다. 마우스로 끌 때는 나오지 않는다.
+// els: 누르는 곳, layers: 비출 캔버스(아래부터), on(): 끄는 중이 아니면 거짓, 끄는 중이면 비출 자리 [x, y] 또는 true(손가락 자리)
+// ring(): 참이면 가운데에 손잡이 고리를 그린다(손잡이가 캔버스 밖의 요소일 때). draw() 는 화면을 그린 바로 뒤, 같은 프레임에서 부른다.
+function loupe(els, layers, on, ring) {
+  const S = 140, Z = 1.6, e = document.createElement('canvas'), g = e.getContext('2d'), pts = new Map(); let from = null, moved = false, multi = false;
+  e.id = 'loupe'; e.setAttribute('aria-hidden', 'true');
+  e.style.cssText = `position:fixed;left:0;top:0;width:${S}px;height:${S}px;display:none;z-index:5;pointer-events:none;border-radius:50%;box-shadow:0 0 0 2px #fff,0 6px 22px rgba(0,0,0,.6)`; document.body.append(e);
+  for (const el of els) {
+    el.addEventListener('pointerdown', v => { if (v.pointerType !== 'touch') return; if (v.isPrimary) { pts.clear(); multi = false; } else multi = true; pts.set(v.pointerId, [v.clientX, v.clientY]); from = [v.clientX, v.clientY]; moved = false; });
+    el.addEventListener('pointermove', v => { const p = pts.get(v.pointerId); if (!p) return; p[0] = v.clientX; p[1] = v.clientY; if (Math.hypot(p[0] - from[0], p[1] - from[1]) > 4) moved = true; });
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(k, v => { pts.delete(v.pointerId); });
+  }
+  for (const [t, k] of [[window, 'blur'], [document, 'visibilitychange']]) t.addEventListener(k, () => pts.clear()); // 전화나 앱 전환으로 끊긴 손가락
+  const draw = () => {
+    const t = pts.size === 1 && !multi && moved && on(); if (!t) { if (e.style.display !== 'none') e.style.display = 'none'; return; }
+    const [fx, fy] = pts.values().next().value, [x, y] = Array.isArray(t) ? t : [fx, fy], k = Math.min(devicePixelRatio || 1, 2), n = Math.round(S * k); if (e.width !== n) e.width = e.height = n;
+    g.fillStyle = '#04060c'; g.fillRect(0, 0, n, n); const w = S / Z;
+    for (const l of layers) { // 사파리에서는 그림 밖을 잘라 오면 깨질 수 있어 안쪽만 옮긴다
+      const W = l.clientWidth, H = l.clientHeight, x0 = Math.max(0, x - w / 2), y0 = Math.max(0, y - w / 2), a = Math.min(W, x + w / 2) - x0, b = Math.min(H, y + w / 2) - y0, q = l.width / W, r = l.height / H, z = n / w; if (a > 0 && b > 0) g.drawImage(l, x0 * q, y0 * r, a * q, b * r, (x0 - x + w / 2) * z, (y0 - y + w / 2) * z, a * z, b * z);
+    }
+    if (ring?.()) { g.beginPath(); g.arc(n / 2, n / 2, 17 * k, 0, 7); g.strokeStyle = '#ffb57d'; g.lineWidth = 3 * k; g.stroke(); }
+    let X = fx - S / 2, Y = fy - S - 52; if (Y < 58) { Y = Math.max(58, fy - S * .75); X = fx - S - 60 < 8 ? fx + 60 : fx - S - 60; } // 위가 좁으면 옆에 띄운다
+    e.style.transform = `translate(${Math.round(Math.min(innerWidth - S - 8, Math.max(8, X)))}px,${Math.round(Y)}px)`; e.style.display = 'block';
+  };
+  return { draw };
+}
 </script><script>(() => {
 'use strict';
 const $ = s => document.querySelector(s), P = window.PHY, G = window.GLSL, TAU = Math.PI * 2;
@@ -609,6 +636,7 @@ cv.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) fingers.
   const n = V3(0, 0, 1).applyQuaternion(plane.quaternion); if (Math.abs(ray.ray.direction.dot(n)) < .06) { S.ph = clampPh(S.ph + dx * .002); drag.x = e.clientX; return; }
   if (planeHit(n, plane.position)) { const l = plane.worldToLocal(hitV.clone()); S.ph = clampPh(Math.atan2(l.y, l.x) / TAU); if (S.tab === 'hz') { S.a = clamp(invDist(Math.hypot(l.x, l.y)), .03, 12); S.preset = null; S.mine = true; touch(); } }
 });
+const glass = loupe([cv], [cv], () => { const o = drag && { vel: handle, tilt: handle, planet, cmS: A.s }[drag.k]; return o ? scr(o.position) : drag?.k === 'cmP'; });
 const endDrag = () => { if (!drag) return; if (drag.was) setPlay(true); if (drag.pause) setPlay(false); if (S.tab === 'hz' && drag.k === 'planet') fit(); drag = null; cv.classList.remove('drag'); };
 for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(k, e => { if (!fingers.delete(e.pointerId)) return; if (!fingers.size) pinch = null; else if (pinch && fingers.size === 2) pinch = { d: span(), r: C.tr }; endDrag(); }); // 두 손가락을 모두 뗄 때까지는 끌기로 바뀌지 않는다
 cv.addEventListener('wheel', e => { e.preventDefault(); C.tr = clamp(C.tr * Math.exp(e.deltaY * .001), 3, 90); }, { passive: false });
@@ -789,7 +817,7 @@ function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0), raw = now - last; last = now; if (document.hidden || document.body.classList.contains('quizon')) return; if (dirty) refresh(); time += dt; step(dt);
   if (autoQ && time > qHold && raw < 250) { frames++; spent += raw; // 화면을 처음 열 때의 짧은 멈춤은 느린 PC로 보지 않는다
     if (frames === 50) { if (spent / 50 > 40 && ql > 0) setQ(ql - 1); frames = spent = 0; } }
-  render();
+  render(); glass.draw();
 }
 function render() {
   const t = S.tab, lensT = t === 'lens', ks = 1 - Math.pow(.0015, 1 / 60); C.az += (C.taz - C.az) * ks; C.el += (C.tel - C.el) * ks; C.r += (C.tr - C.r) * ks; C.t.lerp(C.tt, ks); cam.position.copy(camPos()); cam.lookAt(C.t); cam.updateMatrixWorld();
@@ -989,5 +1017,5 @@ quiz({ items: QUIZ, nav: '#tabs' });
     const b = (t, css, fn) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = t; e.style.cssText = 'min-height:44px;min-width:44px;border:0;border-radius:22px;padding:0 16px;font:inherit;cursor:pointer;' + css; e.onclick = fn; return e; };
     bar.append('고친 판이 있습니다', b('새로 열기', 'background:#10131c;color:#f3efe6;margin-left:8px', go), b('나중에', 'background:none;color:#10131c;padding:0 12px', () => { bar.hidden = true; bar.style.display = 'none'; })); document.body.append(bar); };
   look(); for (const [t, k] of [[window, 'pageshow'], [document, 'visibilitychange']]) t.addEventListener(k, look);
-})("exoplanet","60f646ca")</script>
+})("exoplanet","e37f7464")</script>
 </body></html>
