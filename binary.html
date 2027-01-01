@@ -697,7 +697,7 @@ function mlCharts() {
 }
 
 // ───────── 이름표 ─────────
-const labs = {}; function label(id, text, pos, dy = 0, dim = false) { let e = labs[id]; if (!e) { e = labs[id] = document.createElement('div'); e.className = 'lab'; $('#labels').appendChild(e); } if (!text) { e.style.display = 'none'; return; } const [x, y, z] = scr(pos); const on = z < 1 && x > 10 && x < F.x + F.w - 10 && y > F.y - 24 && y < F.y + F.h + 8; e.style.display = on ? '' : 'none'; if (e._t !== text) e.textContent = e._t = text; e.className = dim ? 'lab dim' : 'lab'; e.style.transform = `translate(${x}px,${y + dy}px) translate(-50%,-50%)`; }
+const labs = {}; function label(id, text, pos, dy = 0, dim = false, dx = 0) { let e = labs[id]; if (!e) { e = labs[id] = document.createElement('div'); e.className = 'lab'; $('#labels').appendChild(e); } if (!text) { e.style.display = 'none'; return; } const [x, y, z] = scr(pos); const on = z < 1 && x > 10 && x < F.x + F.w - 10 && y > F.y - 24 && y < F.y + F.h + 8; e.style.display = on ? '' : 'none'; if (e._t !== text) e.textContent = e._t = text; e.className = dim ? 'lab dim' : 'lab'; e.style.transform = `translate(${x + dx}px,${y + dy}px) translate(-50%,-50%)`; }
 
 // ───────── 매 프레임 ─────────
 const orbPos = (ph, d) => plane.localToWorld(V3(Math.cos(TAU * ph) * d, Math.sin(TAU * ph) * d, 0)), tan = ph => V3(-Math.sin(TAU * ph), Math.cos(TAU * ph), 0).applyQuaternion(plane.quaternion);
@@ -715,6 +715,8 @@ function frame(now) {
     if (frames === 50) { if (spent / 50 > 40 && ql > 0) setQ(ql - 1); frames = spent = 0; } }
   render();
 }
+// 질량 화면의 글자 자리: a₁·a₂는 짧은 막대 쪽 별 이름의 반대편, ‘질량 중심’은 그 맞은편에서 긴 막대 쪽으로 비켜 둔다
+const nm = (a, b) => { const c = scr(V3()), v = p => { const q = scr(p); return [q[0] - c[0], q[1] - c[1]]; }, A = v(a), B = v(b), s = Math.hypot(...A) <= Math.hypot(...B), [ux, uy] = s ? A : B, l = Math.hypot(ux, uy) || 1, x = ux / l, y = uy / l, g = x * out(s ? a : b) > 0 ? -1 : 1, nx = -y * g, ny = x * g, w = 18 + Math.abs(nx) * 20; const t = { x: nx, y: ny, cx: -nx * w - x * 42, cy: -ny * w - y * 42 }; for (const i in t) NM[i] = NM[i] == null ? t[i] : NM[i] + (t[i] - NM[i]) * .18; return NM; }, NM = {}; // 막대가 세로로 설 때 글자가 튀지 않게 천천히 옮긴다
 const out = p => scr(p)[1] >= scr(V3())[1] ? 1 : -1, sd = (r, p) => KEY() === 'calc' ? out(p) : side(r, p); // 질량 화면에서는 이름을 궤도 바깥쪽에
 const side = (r, p) => r.s.visible && scr(r.tip)[1] < scr(p)[1] ? 1 : -1;
 const glow = (T, R) => clamp(.62 + .16 * Math.log10(P.lum(R, T)), .3, .95);
@@ -726,8 +728,8 @@ function render() {
     const ph = S.ph, a = orbPos(ph, D.dA), b = orbPos(ph + .5, D.dB), sA = bin ? { R: s.RA, T: s.TA } : D.sA, sB = bin ? { R: s.RB, T: s.TB } : D.sB; A.set(a, D.rA, sA.T, time, glow(sA.T, sA.R)); B.set(b, D.rB, sB.T, time + 40, glow(sB.T, sB.R));
     const W1 = .010 + C.r * .0010; for (const [o, d, p] of [[orbA, D.dA, ph], [orbB, D.dB, ph + .5]]) { U(o, 'uD', d); U(o, 'uH', TAU * p); U(o, 'uW', Math.min(W1, d * .3)); }
     if (k === 'spec' || k === 'calc') { const va = bin ? D.sp.vA : S.vA, vb = bin ? D.sp.vB : S.vB, L = v => clamp(v / 42, 0, 3.6), ta = tan(ph), tb = tan(ph + .5), vp = (r, p, t) => bin ? r.tip || p : (r.tip || p).clone().addScaledVector(t, 40 / Math.max(8, scr2(V3(), 1)) + .3); arrA.set(a.clone().addScaledVector(ta, D.rA), ta, L(va), .035); arrB.set(b.clone().addScaledVector(tb, D.rB), tb, L(vb), .035); label('va', L(va) > .05 ? (bin ? '' : 'v₁ ') + f(va) + ' km/s' : '', vp(arrA, a, ta), bin ? -side(arrA, a) * 13 : 0, true); label('vb', L(vb) > .05 ? (bin ? '' : 'v₂ ') + f(vb) + ' km/s' : '', vp(arrB, b, tb), bin ? -side(arrB, b) * 13 : 0, true); }
-    if (k === 'calc') { setRod(rodA, V3(), a, .045); setRod(rodB, V3(), b, .045); const px = tan(ph).multiplyScalar(.42); label('a1', 'a₁', a.clone().multiplyScalar(.55).sub(px)); label('a2', 'a₂', b.clone().multiplyScalar(.55).add(px)); }
-    label('A', bin ? '별 A' : `별 A  ${f(D.q.mA)} × 태양`, a, sd(arrA, a) * (scr2(a, D.rA) + 15)); label('B', bin ? '별 B' : `별 B  ${f(D.q.mB)} × 태양`, b, sd(arrB, b) * (scr2(b, D.rB) + 15)); label('bary', k === 'ecl' ? '' : '질량 중심', V3(), k === 'calc' ? -out(a) * 22 : 24, true);
+    if (k === 'calc') { setRod(rodA, V3(), a, .045); setRod(rodB, V3(), b, .045); const n = nm(a, b); label('bary', '질량 중심', V3(), n.cy, true, n.cx); label('a1', 'a₁', a.clone().multiplyScalar(.34), n.y * 17, false, n.x * 17); label('a2', 'a₂', b.clone().multiplyScalar(.34), n.y * 17, false, n.x * 17); }
+    label('A', bin ? '별 A' : `별 A  ${f(D.q.mA)} × 태양`, a, sd(arrA, a) * (scr2(a, D.rA) + (bin ? 15 : 19))); label('B', bin ? '별 B' : `별 B  ${f(D.q.mB)} × 태양`, b, sd(arrB, b) * (scr2(b, D.rB) + (bin ? 15 : 19))); if (k !== 'calc') label('bary', k === 'ecl' ? '' : '질량 중심', V3(), 24, true);
     if (bin) { const ex = earthX(), e = V3(ex, 0, 0); earth.position.copy(e); earth.scale.setScalar(.36); earth.rotation.y = time * .15; U(earth, 'uL', V3(-1, .25, .35).normalize()); U(earth, 'uT', time); U(earth, 'uLC', V3(1, .95, .9));
       if (k === 'spec') { const c = s.tilt >= 90 ? 0 : Math.cos(th); for (const [o, p, r, v, q] of [[wavA, a, D.rA, D.sp.KA, ph + .5], [wavB, b, D.rB, D.sp.KB, ph]]) { const d = e.clone().sub(p).normalize(); U(o, 'uO', p.clone().addScaledVector(d, r + .08)); U(o, 'uE', e.clone().addScaledVector(d, -.42)); U(o, 'uT', time); U(o, 'uTh', TAU * q); U(o, 'uA', c && v > .5 ? clamp(.25 + .24 * Math.log10(1 + v), 0, .85) : 0); U(o, 'uW', .011 + C.r * .0008); } }
       else { U(beam, 'uO', V3()); U(beam, 'uE', e); U(beam, 'uW', .006 + C.r * .0004); }
@@ -908,5 +910,5 @@ quiz({ items: QUIZ, nav: '#tabs' });
     const b = (t, css, fn) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = t; e.style.cssText = 'min-height:44px;min-width:44px;border:0;border-radius:22px;padding:0 16px;font:inherit;cursor:pointer;' + css; e.onclick = fn; return e; };
     bar.append('고친 판이 있습니다', b('새로 열기', 'background:#10131c;color:#f3efe6;margin-left:8px', go), b('나중에', 'background:none;color:#10131c;padding:0 12px', () => { bar.hidden = true; bar.style.display = 'none'; })); document.body.append(bar); };
   look(); for (const [t, k] of [[window, 'pageshow'], [document, 'visibilitychange']]) t.addEventListener(k, look);
-})("binary","42848b16")</script>
+})("binary","f22f7c0c")</script>
 </body></html>
